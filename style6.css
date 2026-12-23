@@ -1846,8 +1846,8 @@
       scroll-snap-type: x proximity;
       scroll-padding-left: 20px;
       width: 100% !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
+      margin-left: -15px !important;
+      margin-right: -15px !important;
       padding: 14px 12px 18px 20px !important;
       background: linear-gradient(135deg, #fff5f8 0%, #ffe4ec 100%) !important;
       box-sizing: border-box !important;
