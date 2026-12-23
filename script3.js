@@ -1,5 +1,55 @@
- function getMenuUrl(menuId) {
-      const url = MENU_LINKS[menuId];
+    function getMenuLinks() {
+      return typeof MENU_LINKS !== 'undefined' && MENU_LINKS ? MENU_LINKS : DEFAULT_MENU_LINKS;
+    }
+
+    function getWalletLinks() {
+      return typeof WALLET_LINKS !== 'undefined' && WALLET_LINKS ? WALLET_LINKS : DEFAULT_WALLET_LINKS;
+    }
+
+    function getSwiperSlides() {
+      return Array.isArray(typeof IMAGE_SWIPER_SLIDES !== 'undefined' ? IMAGE_SWIPER_SLIDES : null) && IMAGE_SWIPER_SLIDES.length > 0
+        ? IMAGE_SWIPER_SLIDES
+        : DEFAULT_IMAGE_SWIPER_SLIDES;
+    }
+
+    function getNearbyProductsList() {
+      return Array.isArray(typeof NEARBY_PRODUCTS !== 'undefined' ? NEARBY_PRODUCTS : null) ? NEARBY_PRODUCTS : [];
+    }
+
+    function getLatestProductsList() {
+      return Array.isArray(typeof LATEST_PRODUCTS !== 'undefined' ? LATEST_PRODUCTS : null) ? LATEST_PRODUCTS : [];
+    }
+
+    const appRefreshTimers = typeof refreshTimers !== 'undefined' && refreshTimers
+      ? refreshTimers
+      : { nearby: null, latest: null };
+
+    const appState = typeof state !== 'undefined' && state
+      ? state
+      : {
+          activeTab: 'home',
+          city: 'Banda Aceh',
+          balance: 125000,
+          balanceHidden: false,
+          carouselIndex: 0,
+          carouselTotal: 3,
+          carouselTimer: null,
+          carouselTouchStartX: 0,
+          imageSwiperIndex: 0,
+          imageSwiperTotal: DEFAULT_IMAGE_SWIPER_SLIDES.length,
+          imageSwiperTimer: null,
+          imageSwiperTouchStartX: 0,
+          imageSwiperGapPx: 14,
+          services: DEFAULT_SERVICES
+        };
+
+    if (!Array.isArray(appState.services) || appState.services.length === 0) {
+      appState.services = DEFAULT_SERVICES;
+    }
+
+    function getMenuUrl(menuId) {
+      const links = getMenuLinks();
+      const url = links[menuId];
       return url && String(url).trim().length > 0 ? String(url).trim() : '#';
     }
 
@@ -19,19 +69,20 @@
         if (menuId) el.setAttribute('href', getMenuUrl(menuId));
       });
 
+      const walletLinks = getWalletLinks();
       const topupEl = document.getElementById('topupLink');
-      if (topupEl && WALLET_LINKS.topup) topupEl.href = WALLET_LINKS.topup;
+      if (topupEl && walletLinks.topup) topupEl.href = walletLinks.topup;
 
       const withdrawEl = document.getElementById('withdrawLink');
-      if (withdrawEl && WALLET_LINKS.withdraw) withdrawEl.href = WALLET_LINKS.withdraw;
+      if (withdrawEl && walletLinks.withdraw) withdrawEl.href = walletLinks.withdraw;
 
       const balanceHistoryEl = document.getElementById('balanceHistoryLink');
-      if (balanceHistoryEl && WALLET_LINKS.balanceHistory) balanceHistoryEl.href = WALLET_LINKS.balanceHistory;
+      if (balanceHistoryEl && walletLinks.balanceHistory) balanceHistoryEl.href = walletLinks.balanceHistory;
     }
 
     function syncStickyHeroDarkState() {
       const hero = document.getElementById('heroBanner');
-      if (!hero || state.activeTab !== 'home') {
+      if (!hero || appState.activeTab !== 'home') {
         hero?.classList.remove('is-scrolled');
         return;
       }
@@ -55,7 +106,7 @@
       const grid = document.getElementById('serviceGrid');
       if (!grid) return;
 
-      grid.innerHTML = state.services.map((srv) => `
+      grid.innerHTML = appState.services.map((srv) => `
         <a href="${getMenuUrl(srv.id)}" class="service-tile">
           ${getServiceBadgeHTML(srv)}
           <span class="service-label">${srv.name}</span>
@@ -63,9 +114,6 @@
       `).join('');
     }
 
-    /**
-     * Card Kosong Produk Terdekat (Desain Horizontal Radar)
-     */
     function renderEmptyNearbyCard(immediateMount = false) {
       const container = document.getElementById('nearbyProductsContainer');
       if (!container) return;
@@ -103,9 +151,6 @@
       }
     }
 
-    /**
-     * Card Kosong Produk Terbaru (Ilustrasi Orang + Tas Belanja + Desain Modern)
-     */
     function renderEmptyLatestCard(immediateMount = false) {
       const container = document.getElementById('latestProductsContainer');
       if (!container) return;
@@ -168,8 +213,9 @@
       const container = document.getElementById('nearbyProductsContainer');
       if (!container) return;
 
-      if (Array.isArray(NEARBY_PRODUCTS) && NEARBY_PRODUCTS.length > 0) {
-        const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => {
+      const nearbyList = getNearbyProductsList();
+      if (nearbyList.length > 0) {
+        const cardsHtml = nearbyList.map((item, idx) => {
           const strikeHtml = item.strikePrice
             ? `<strike class="item-price-coret">${item.strikePrice}</strike>`
             : '';
@@ -205,11 +251,11 @@
         btn.classList.add('is-spinning');
       }
 
-      if (refreshTimers.nearby) {
-        clearTimeout(refreshTimers.nearby);
+      if (appRefreshTimers.nearby) {
+        clearTimeout(appRefreshTimers.nearby);
       }
 
-      refreshTimers.nearby = setTimeout(() => {
+      appRefreshTimers.nearby = setTimeout(() => {
         renderNearbyProducts(true);
         const nextBtn = document.getElementById('refreshNearbyBtn');
         if (nextBtn) {
@@ -223,8 +269,9 @@
       const container = document.getElementById('latestProductsContainer');
       if (!container) return;
 
-      if (Array.isArray(LATEST_PRODUCTS) && LATEST_PRODUCTS.length > 0) {
-        const cardsHtml = LATEST_PRODUCTS.map((item, idx) => {
+      const latestList = getLatestProductsList();
+      if (latestList.length > 0) {
+        const cardsHtml = latestList.map((item, idx) => {
           const strikeHtml = item.strikePrice
             ? `<strike class="item-price-coret">${item.strikePrice}</strike>`
             : '';
@@ -260,11 +307,11 @@
         btn.classList.add('is-spinning');
       }
 
-      if (refreshTimers.latest) {
-        clearTimeout(refreshTimers.latest);
+      if (appRefreshTimers.latest) {
+        clearTimeout(appRefreshTimers.latest);
       }
 
-      refreshTimers.latest = setTimeout(() => {
+      appRefreshTimers.latest = setTimeout(() => {
         renderLatestProducts(true);
         const nextBtn = document.getElementById('refreshLatestBtn');
         if (nextBtn) {
@@ -279,17 +326,17 @@
       const eyeEl = document.getElementById('balanceEyeIcon');
       if (!textEl || !eyeEl) return;
 
-      if (state.balanceHidden) {
+      if (appState.balanceHidden) {
         textEl.textContent = 'Rp ••••••';
         eyeEl.className = 'fa-regular fa-eye-slash';
       } else {
-        textEl.textContent = formatRupiah(state.balance);
+        textEl.textContent = formatRupiah(appState.balance);
         eyeEl.className = 'fa-regular fa-eye';
       }
     }
 
     function toggleBalanceVisibility() {
-      state.balanceHidden = !state.balanceHidden;
+      appState.balanceHidden = !appState.balanceHidden;
       renderWalletBalance();
     }
 
@@ -311,33 +358,34 @@
 
     function updatePromoCarouselUI() {
       const track = document.getElementById('promoBannerTrack');
-      if (track) track.style.transform = `translateX(-${state.carouselIndex * 100}%)`;
+      if (track) track.style.transform = `translateX(-${appState.carouselIndex * 100}%)`;
 
       const dots = document.querySelectorAll('#promoCarouselDots .banner-dot');
       dots.forEach((dot, idx) => {
-        dot.classList.toggle('is-active', idx === state.carouselIndex);
+        dot.classList.toggle('is-active', idx === appState.carouselIndex);
       });
     }
 
     function goToPromoSlide(index) {
-      const total = state.carouselTotal;
-      state.carouselIndex = ((index % total) + total) % total;
+      const total = appState.carouselTotal || 3;
+      appState.carouselIndex = ((index % total) + total) % total;
       updatePromoCarouselUI();
       restartCarouselAutoSlide();
     }
 
     function startCarouselAutoSlide() {
       stopCarouselAutoSlide();
-      state.carouselTimer = setInterval(() => {
-        state.carouselIndex = (state.carouselIndex + 1) % state.carouselTotal;
+      const total = appState.carouselTotal || 3;
+      appState.carouselTimer = setInterval(() => {
+        appState.carouselIndex = (appState.carouselIndex + 1) % total;
         updatePromoCarouselUI();
       }, 4200);
     }
 
     function stopCarouselAutoSlide() {
-      if (state.carouselTimer) {
-        clearInterval(state.carouselTimer);
-        state.carouselTimer = null;
+      if (appState.carouselTimer) {
+        clearInterval(appState.carouselTimer);
+        appState.carouselTimer = null;
       }
     }
 
@@ -356,16 +404,16 @@
     function handleCarouselTouchStart(e) {
       pauseCarouselAutoSlide();
       if (e.touches && e.touches.length > 0) {
-        state.carouselTouchStartX = e.touches[0].clientX;
+        appState.carouselTouchStartX = e.touches[0].clientX;
       }
     }
 
     function handleCarouselTouchEnd(e) {
       if (e.changedTouches && e.changedTouches.length > 0) {
-        const deltaX = e.changedTouches[0].clientX - state.carouselTouchStartX;
+        const deltaX = e.changedTouches[0].clientX - appState.carouselTouchStartX;
         if (Math.abs(deltaX) > 40) {
-          if (deltaX < 0) goToPromoSlide(state.carouselIndex + 1);
-          else goToPromoSlide(state.carouselIndex - 1);
+          if (deltaX < 0) goToPromoSlide(appState.carouselIndex + 1);
+          else goToPromoSlide(appState.carouselIndex - 1);
           return;
         }
       }
@@ -377,9 +425,10 @@
       const dotsWrap = document.getElementById('imageSwiperDots');
       if (!track || !dotsWrap) return;
 
-      state.imageSwiperTotal = IMAGE_SWIPER_SLIDES.length;
+      const slides = getSwiperSlides();
+      appState.imageSwiperTotal = slides.length;
 
-      track.innerHTML = IMAGE_SWIPER_SLIDES.map((slide) => {
+      track.innerHTML = slides.map((slide) => {
         const targetUrl = slide.link || '#';
         return `
           <div onclick="if ('${targetUrl}' !== '#') window.location.href='${targetUrl}';" role="button" tabindex="0"
@@ -408,9 +457,9 @@
         `;
       }).join('');
 
-      dotsWrap.innerHTML = IMAGE_SWIPER_SLIDES.map((_, idx) => `
+      dotsWrap.innerHTML = slides.map((_, idx) => `
         <button type="button" data-swiper-slide="${idx}" onclick="goToImageSwiperSlide(${idx})"
-          aria-label="Gambar ${idx + 1}" class="swiper-dot-btn ${idx === state.imageSwiperIndex ? 'is-active' : ''}"></button>
+          aria-label="Gambar ${idx + 1}" class="swiper-dot-btn ${idx === appState.imageSwiperIndex ? 'is-active' : ''}"></button>
       `).join('');
     }
 
@@ -419,44 +468,46 @@
       const track = document.getElementById('imageSwiperTrack');
       if (track && frame) {
         const slideWidth = frame.clientWidth;
-        const offsetPx = state.imageSwiperIndex * (slideWidth + state.imageSwiperGapPx);
+        const offsetPx = appState.imageSwiperIndex * (slideWidth + (appState.imageSwiperGapPx || 14));
         track.style.transform = `translate3d(-${offsetPx}px, 0, 0)`;
       }
 
       const dots = document.querySelectorAll('#imageSwiperDots .swiper-dot-btn');
       dots.forEach((dot, idx) => {
-        dot.classList.toggle('is-active', idx === state.imageSwiperIndex);
+        dot.classList.toggle('is-active', idx === appState.imageSwiperIndex);
       });
     }
 
     function goToImageSwiperSlide(index) {
-      const total = state.imageSwiperTotal;
+      const total = appState.imageSwiperTotal;
       if (!total) return;
-      state.imageSwiperIndex = ((index % total) + total) % total;
+      appState.imageSwiperIndex = ((index % total) + total) % total;
       updateImageSwiperUI();
       startImageSwiperAutoSlide();
     }
 
     function nextImageSwiperSlide() {
-      goToImageSwiperSlide(state.imageSwiperIndex + 1);
+      goToImageSwiperSlide(appState.imageSwiperIndex + 1);
     }
 
     function prevImageSwiperSlide() {
-      goToImageSwiperSlide(state.imageSwiperIndex - 1);
+      goToImageSwiperSlide(appState.imageSwiperIndex - 1);
     }
 
     function startImageSwiperAutoSlide() {
       stopImageSwiperAutoSlide();
-      state.imageSwiperTimer = setInterval(() => {
-        state.imageSwiperIndex = (state.imageSwiperIndex + 1) % state.imageSwiperTotal;
+      const total = appState.imageSwiperTotal;
+      if (!total) return;
+      appState.imageSwiperTimer = setInterval(() => {
+        appState.imageSwiperIndex = (appState.imageSwiperIndex + 1) % total;
         updateImageSwiperUI();
       }, 4600);
     }
 
     function stopImageSwiperAutoSlide() {
-      if (state.imageSwiperTimer) {
-        clearInterval(state.imageSwiperTimer);
-        state.imageSwiperTimer = null;
+      if (appState.imageSwiperTimer) {
+        clearInterval(appState.imageSwiperTimer);
+        appState.imageSwiperTimer = null;
       }
     }
 
@@ -471,13 +522,13 @@
     function handleImageSwiperTouchStart(e) {
       pauseImageSwiperAutoSlide();
       if (e.touches && e.touches.length > 0) {
-        state.imageSwiperTouchStartX = e.touches[0].clientX;
+        appState.imageSwiperTouchStartX = e.touches[0].clientX;
       }
     }
 
     function handleImageSwiperTouchEnd(e) {
       if (e.changedTouches && e.changedTouches.length > 0) {
-        const deltaX = e.changedTouches[0].clientX - state.imageSwiperTouchStartX;
+        const deltaX = e.changedTouches[0].clientX - appState.imageSwiperTouchStartX;
         if (Math.abs(deltaX) > 38) {
           if (deltaX < 0) nextImageSwiperSlide();
           else prevImageSwiperSlide();
@@ -488,7 +539,7 @@
     }
 
     function switchTab(tabName) {
-      state.activeTab = tabName;
+      appState.activeTab = tabName;
 
       document.querySelectorAll('.tab-view').forEach((sec) => {
         sec.classList.toggle('hidden', sec.id !== `view-${tabName}`);
@@ -531,7 +582,7 @@
       }, 320);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function initAppLayout() {
       applyLinksConfig();
       renderServiceGrid();
       renderNearbyProducts(false);
@@ -543,6 +594,13 @@
       updateImageSwiperUI();
       startImageSwiperAutoSlide();
       syncStickyHeroDarkState();
-      window.addEventListener('scroll', syncStickyHeroDarkState, { passive: true });
-      window.addEventListener('resize', updateImageSwiperUI, { passive: true });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAppLayout);
+    } else {
+      initAppLayout();
+    }
+
+    window.addEventListener('scroll', syncStickyHeroDarkState, { passive: true });
+    window.addEventListener('resize', updateImageSwiperUI, { passive: true });
