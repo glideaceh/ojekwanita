@@ -39,9 +39,15 @@
       hero.classList.toggle('is-scrolled', scrollY > 18);
     }
 
-    function formatRupiah(amount) {
-      const absVal = Math.abs(Number(amount) || 0);
-      return 'Rp ' + absVal.toLocaleString('id-ID');
+    function formatSaldoDisplay(rawVal) {
+      const trimmed = String(rawVal ?? '').trim();
+      if (!trimmed || trimmed === '{saldo}') return '{saldo}';
+      if (/^rp\b/i.test(trimmed)) return trimmed;
+      const numericOnly = trimmed.replace(/[^\d-]/g, '');
+      if (numericOnly && /^-?\d+$/.test(numericOnly)) {
+        return 'Rp ' + Math.abs(Number(numericOnly)).toLocaleString('id-ID');
+      }
+      return trimmed;
     }
 
     function getServiceBadgeHTML(service) {
@@ -274,6 +280,17 @@
       }, 420);
     }
 
+    function initWalletBalance() {
+      const textEl = document.getElementById('walletBalanceText');
+      if (textEl) {
+        const currentText = (textEl.textContent || '').trim();
+        if (currentText && currentText !== '{saldo}') {
+          state.balanceRaw = currentText;
+        }
+      }
+      renderWalletBalance();
+    }
+
     function renderWalletBalance() {
       const textEl = document.getElementById('walletBalanceText');
       const eyeEl = document.getElementById('balanceEyeIcon');
@@ -283,7 +300,7 @@
         textEl.textContent = 'Rp ••••••';
         eyeEl.className = 'fa-regular fa-eye-slash';
       } else {
-        textEl.textContent = formatRupiah(state.balance);
+        textEl.textContent = formatSaldoDisplay(state.balanceRaw);
         eyeEl.className = 'fa-regular fa-eye';
       }
     }
@@ -571,7 +588,7 @@
       renderServiceGrid();
       renderNearbyProducts(false);
       renderLatestProducts(false);
-      renderWalletBalance();
+      initWalletBalance();
       renderImageSwiperSlides();
       updatePromoCarouselUI();
       startCarouselAutoSlide();
