@@ -1,4 +1,4 @@
-function getMenuUrl(menuId) {
+ function getMenuUrl(menuId) {
       const url = MENU_LINKS[menuId];
       return url && String(url).trim().length > 0 ? String(url).trim() : '#';
     }
@@ -115,26 +115,19 @@ function getMenuUrl(menuId) {
           <div class="empty-latest-ribbon" aria-hidden="true"></div>
           <div class="empty-shopper-stage" aria-hidden="true">
             <svg viewBox="0 0 110 110" class="empty-shopper-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Latar lingkaran lembut -->
               <circle cx="48" cy="56" r="36" fill="#ff1f8a" fill-opacity="0.11" />
-              <!-- Badan & gamis/baju pink -->
               <path d="M22 96C24 72 35 60 51 60C67 60 78 72 80 96H22Z" fill="#ff3b9a" />
               <path d="M36 63L51 92L66 63" stroke="#ffe3f1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-              <!-- Wajah -->
               <ellipse cx="51" cy="37" rx="14.5" ry="15.5" fill="#ffe1ce" />
               <ellipse cx="41.5" cy="40.5" rx="3.4" ry="2" fill="#ff8ab8" fill-opacity="0.65" />
               <ellipse cx="60.5" cy="40.5" rx="3.4" ry="2" fill="#ff8ab8" fill-opacity="0.65" />
-              <!-- Mata & senyum -->
               <circle cx="45.5" cy="36.5" r="2.3" fill="#23161e" />
               <circle cx="56.5" cy="36.5" r="2.3" fill="#23161e" />
               <path d="M47 43.5C49 46.5 53 46.5 55 43.5" stroke="#b8296a" stroke-width="2" stroke-linecap="round" />
-              <!-- Hijab pink -->
               <path d="M30 34C30 17 39.5 9 51 9C62.5 9 72 17 72 34C66.5 26.5 59 23.5 51 23.5C43 23.5 35.5 26.5 30 34Z" fill="#ff1f8a" />
               <path d="M38 18C43 13.5 49 12 56 12.5" stroke="white" stroke-opacity="0.65" stroke-width="2.4" stroke-linecap="round" />
-              <!-- Lengan memegang tas belanja -->
               <path d="M65 67C73 68 78 65 81 60" stroke="#ff5ca8" stroke-width="7.5" stroke-linecap="round" />
               <path d="M65 67C73 68 78 65 81 60" stroke="#ffd2b8" stroke-width="4.5" stroke-linecap="round" />
-              <!-- Tas Belanja (Shopping Bag) -->
               <g class="empty-shopper-bag">
                 <path d="M74 58C74 51.5 87 51.5 87 58" stroke="#c20863" stroke-width="2.6" stroke-linecap="round" fill="none" />
                 <rect x="68" y="58" width="25" height="29" rx="5" fill="#ffffff" stroke="#ff1f8a" stroke-width="2.2" />
