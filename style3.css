@@ -1,4 +1,4 @@
-    :root {
+:root {
       --pink-primary: #ff1f8a;
       --pink-dark: #e60c73;
       --pink-secondary: #ff5ca8;
@@ -25,14 +25,18 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
+    #appShell {
+      position: relative;
       width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: clip;
+      background: var(--pink-bg);
+      display: flex;
+      flex-direction: column;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top left, #ffe6f2 0%, #fff8fb 48%, #f8e8f2 100%);
+      font-size: 14px;
+      line-height: 1.4;
       color: var(--ink-dark);
     }
 
@@ -103,7 +107,7 @@
       font-weight: 800 !important;
     }
 
-    .hidden {
+    #appShell .hidden {
       display: none !important;
     }
 
@@ -308,18 +312,6 @@
       flex: 1;
     }
 
-    /* Main app shell */
-    .app-shell {
-      position: relative;
-      width: 100%;
-      min-height: 100vh;
-      background: var(--pink-bg);
-      display: flex;
-      flex-direction: column;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
     .main-scroll-area {
       flex: 1;
       width: 100%;
@@ -420,28 +412,34 @@
       pointer-events: none;
     }
 
-    .hero-header {
+    /* Top Header Bar — Dikunci agar search & cart tidak bergeser */
+    #appShell .hero-header {
       position: relative;
       z-index: 20;
       padding: 16px 16px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: nowrap !important;
+      gap: 10px;
+      width: 100%;
       max-width: 896px;
       margin: 0 auto;
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
+    #appShell .brand-group {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px;
+      flex: 0 1 auto;
+      min-width: 0;
     }
 
     .brand-logo-box {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(10px);
@@ -454,22 +452,30 @@
     }
 
     .brand-logo-svg {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
+    }
+
+    #appShell .brand-group > div:last-child {
+      min-width: 0;
     }
 
     .brand-title-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      line-height: 1;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-badge {
@@ -481,6 +487,7 @@
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.2);
       color: #ffffff;
+      flex-shrink: 0;
     }
 
     .brand-tagline {
@@ -488,122 +495,150 @@
       font-size: 10px;
       font-weight: 500;
       color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
+    /* Wadah kanan: search + cart selalu sejajar & tidak menggeser cart */
+    #appShell .header-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      flex-wrap: nowrap !important;
       gap: 8px;
-      flex: 1;
-      justify-content: flex-end;
+      flex: 1 1 auto;
       min-width: 0;
+      margin: 0 !important;
     }
 
-    .hero-search-form {
-      display: flex;
-      align-items: center;
+    #appShell form.hero-search-form {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       color: #111827;
-      padding: 6px 6px 6px 12px;
-      border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.6);
+      height: 34px;
+      padding: 0 6px 0 11px !important;
+      margin: 0 !important;
+      border-radius: 9999px !important;
+      border: 1px solid rgba(255, 255, 255, 0.65);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      flex: 1 1 auto;
       width: 100%;
-      max-width: 210px;
-      min-width: 0;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease, max-width 0.3s var(--ease-spring);
+      max-width: 190px;
+      min-width: 96px;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
-    .hero-search-form:focus-within {
+    #appShell form.hero-search-form:focus-within {
       background: #ffffff;
+      border-color: #ffffff;
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.65);
-      max-width: 240px;
     }
 
     .hero-search-icon {
       color: var(--pink-primary);
       font-size: 12px;
       flex-shrink: 0;
+      line-height: 1;
       transition: transform 0.2s ease;
     }
 
-    .hero-search-form:focus-within .hero-search-icon {
-      transform: scale(1.1);
+    #appShell form.hero-search-form:focus-within .hero-search-icon {
+      transform: scale(1.08);
     }
 
-    .hero-search-form .input {
-      width: 100%;
-      min-width: 0;
-      border: none;
-      background: transparent;
-      color: #111827;
-      font-size: 11px;
+    #appShell form.hero-search-form .input,
+    #appShell form.hero-search-form input[type="search"] {
+      flex: 1 1 auto;
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 100%;
+      border: none !important;
+      background: transparent !important;
+      color: #111827 !important;
+      font-size: 11.5px !important;
       font-weight: 600;
-      padding: 2px 0;
-      outline: none;
+      padding: 0 !important;
+      margin: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
     }
 
-    .hero-search-form .input::-webkit-search-cancel-button,
-    .hero-search-form .input::-webkit-search-decoration,
-    .hero-search-form .input::-webkit-search-results-button,
-    .hero-search-form .input::-webkit-search-results-decoration {
+    #appShell form.hero-search-form .input::-webkit-search-cancel-button,
+    #appShell form.hero-search-form .input::-webkit-search-decoration,
+    #appShell form.hero-search-form .input::-webkit-search-results-button,
+    #appShell form.hero-search-form .input::-webkit-search-results-decoration {
       -webkit-appearance: none;
       appearance: none;
       display: none;
     }
 
-    .hero-search-form .input::placeholder {
+    #appShell form.hero-search-form .input::placeholder {
       color: #9ca3af;
       font-weight: 500;
     }
 
-    .search-custom-clear {
+    #appShell .search-custom-clear {
       width: 22px;
       height: 22px;
+      min-width: 22px;
+      min-height: 22px;
+      padding: 0 !important;
+      margin: 0 !important;
       border-radius: 9999px;
       border: none;
       background: linear-gradient(135deg, #ff1f8a 0%, #ff5ca8 100%);
       color: #ffffff;
-      display: inline-flex;
+      display: inline-flex !important;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       font-size: 10px;
+      line-height: 1;
       box-shadow: 0 4px 10px -2px rgba(255, 31, 138, 0.45);
       transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease, filter 0.2s ease, opacity 0.2s ease;
     }
 
-    .search-custom-clear:hover {
+    #appShell .search-custom-clear:hover {
       filter: brightness(1.06);
-      transform: scale(1.1) rotate(90deg);
+      transform: scale(1.08) rotate(90deg);
       box-shadow: 0 6px 14px -2px rgba(255, 31, 138, 0.58);
     }
 
-    .search-custom-clear:active {
-      transform: scale(0.88) rotate(90deg);
+    #appShell .search-custom-clear:active {
+      transform: scale(0.9) rotate(90deg);
     }
 
-    /* Modern Animated Cart Button */
-    .cart-btn {
+    /* Modern Animated Cart Button — Tetap pada posisinya */
+    #appShell a.cart-btn {
       position: relative;
-      width: 33px;
-      height: 33px;
-      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 50% !important;
       background: linear-gradient(145deg, #ffffff 0%, #fff0f7 100%);
       color: var(--pink-dark);
       border: 1px solid rgba(255, 255, 255, 0.85);
-      display: flex;
+      display: inline-flex !important;
       align-items: center;
       justify-content: center;
       box-shadow: 0 6px 16px -3px rgba(17, 24, 39, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-      flex-shrink: 0;
+      flex: 0 0 34px !important;
+      flex-shrink: 0 !important;
       font-size: 15px;
+      line-height: 1;
       overflow: hidden;
       transition: transform 0.32s var(--ease-spring), box-shadow 0.3s var(--ease-smooth), background 0.3s ease, color 0.25s ease;
     }
 
-    .cart-btn::before {
+    #appShell a.cart-btn::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -613,22 +648,22 @@
       pointer-events: none;
     }
 
-    .cart-btn:hover {
+    #appShell a.cart-btn:hover {
       background: #ffffff;
       color: var(--pink-primary);
       transform: translateY(-2px) scale(1.04);
       box-shadow: 0 10px 22px -4px rgba(17, 24, 39, 0.24), 0 0 0 2px rgba(255, 255, 255, 0.55);
     }
 
-    .cart-btn:hover::before {
+    #appShell a.cart-btn:hover::before {
       transform: translateX(120%);
     }
 
-    .cart-btn:hover .cart-icon-anim {
+    #appShell a.cart-btn:hover .cart-icon-anim {
       transform: scale(1.12) rotate(-8deg);
     }
 
-    .cart-btn:active {
+    #appShell a.cart-btn:active {
       transform: scale(0.92);
       box-shadow: 0 3px 8px -2px rgba(17, 24, 39, 0.18);
     }
@@ -637,6 +672,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      line-height: 1;
       animation: cartFloatPulse 3.2s ease-in-out infinite;
       transition: transform 0.32s var(--ease-spring);
     }
@@ -647,7 +683,7 @@
       z-index: 20;
       padding: 8px 16px 24px;
       display: grid;
-      grid-template-columns: 7fr 5fr;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       align-items: end;
       gap: 8px;
       max-width: 896px;
@@ -657,6 +693,7 @@
 
     .hero-left {
       padding-bottom: 8px;
+      min-width: 0;
     }
 
     .hero-headline {
@@ -710,10 +747,12 @@
       display: flex;
       justify-content: flex-end;
       align-items: flex-end;
+      min-width: 0;
     }
 
     .rider-svg {
       width: 144px;
+      max-width: 100%;
       height: auto;
       filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.16));
       transition: transform 0.35s var(--ease-spring);
@@ -1357,7 +1396,7 @@
       animation: fa-spin 0.75s linear infinite;
     }
 
-    /* Desain B: Card Kosong Produk Terbaru (Ilustrasi Orang + Tas Belanja + Desain Modern) */
+    /* Desain B: Card Kosong Produk Terbaru */
     .empty-latest-card {
       position: relative;
       overflow: hidden;
@@ -1494,7 +1533,7 @@
       animation: fa-spin 0.75s linear infinite;
     }
 
-    /* Card Slide Image Swiper: Teks di bawah gambar + gap antar slide tanpa overlap */
+    /* Card Slide Image Swiper */
     .image-swiper-section {
       display: flex;
       flex-direction: column;
@@ -1710,7 +1749,7 @@
       background: var(--pink-primary);
     }
 
-    /* Produk Terbaru Section Header & Spacing Lega */
+    /* Produk Terbaru Section */
     .latest-products-section {
       display: flex;
       flex-direction: column;
@@ -1754,7 +1793,6 @@
       animation: latestBadgeGlow 2.8s ease-in-out infinite;
     }
 
-    /* --- KONTANER UTAMA PRODUK TERBARU --- */
     .item-head {
       display: flex !important;
       flex-wrap: nowrap !important;
@@ -2160,7 +2198,33 @@
       gap: 16px;
     }
 
-    /* Layar kecil (HP): pindahkan tombol Top Up & Withdraw ke bawah nominal */
+    /* Layar kecil / widget sempit */
+    @media (max-width: 479px) {
+      #appShell .brand-badge {
+        display: none;
+      }
+
+      #appShell .brand-tagline {
+        display: none;
+      }
+
+      #appShell form.hero-search-form {
+        max-width: none;
+        min-width: 0;
+        height: 32px;
+        padding: 0 5px 0 9px !important;
+      }
+
+      #appShell a.cart-btn {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        flex: 0 0 32px !important;
+        font-size: 14px;
+      }
+    }
+
     @media (max-width: 639px) {
       .wallet-row {
         flex-direction: column;
@@ -2213,28 +2277,34 @@
       }
     }
 
-    /* Responsive breakpoints */
     @media (min-width: 640px) {
-      .hero-header {
+      #appShell .hero-header {
         padding: 20px 24px 8px;
+        gap: 14px;
       }
       .hero-body {
         padding: 8px 24px 24px;
       }
       .brand-title {
-        font-size: 20px;
+        font-size: 19px;
       }
       .brand-tagline {
         font-size: 12px;
       }
-      .hero-search-form {
-        max-width: 320px;
+      #appShell form.hero-search-form {
+        max-width: 300px;
+        height: 36px;
       }
-      .hero-search-form:focus-within {
-        max-width: 384px;
+      #appShell form.hero-search-form .input,
+      #appShell form.hero-search-form input[type="search"] {
+        font-size: 12px !important;
       }
-      .hero-search-form .input {
-        font-size: 12px;
+      #appShell a.cart-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+        flex: 0 0 36px !important;
       }
       .hero-headline {
         font-size: 25px;
@@ -2271,7 +2341,6 @@
       }
     }
 
-    /* Reduced motion support */
     @media (prefers-reduced-motion: reduce) {
       .anim-fade-up,
       .anim-float,
