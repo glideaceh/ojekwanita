@@ -1,4 +1,4 @@
-:root {
+    :root {
       --pink-primary: #ff1f8a;
       --pink-dark: #e60c73;
       --pink-secondary: #ff5ca8;
@@ -17,9 +17,10 @@
       --shadow-sheet: 0 -12px 40px -8px rgba(31, 12, 22, 0.25);
     }
 
-    *,
-    *::before,
-    *::after {
+    #appShell,
+    #appShell *,
+    #appShell *::before,
+    #appShell *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -35,21 +36,71 @@
       color: var(--ink-dark);
     }
 
-    button,
-    input {
-      font-family: inherit;
+    #appShell button,
+    #appShell input,
+    #appShell a {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: normal;
+      text-transform: none;
     }
 
-    button,
-    a.nav-tab-btn,
-    a.cart-btn,
-    a.service-tile,
-    a.promo-cta-btn,
-    a.image-swiper-cta,
-    a.wallet-action-link,
-    a.balance-history-link {
+    #appShell button,
+    #appShell a.nav-tab-btn,
+    #appShell a.cart-btn,
+    #appShell a.service-tile,
+    #appShell a.promo-cta-btn,
+    #appShell a.image-swiper-cta,
+    #appShell a.wallet-action-link,
+    #appShell a.balance-history-link {
       cursor: pointer;
       text-decoration: none;
+    }
+
+    /* Kunci ukuran teks tombol & label agar tidak membesar di widget host */
+    #appShell .hero-cta-btn,
+    #appShell .hero-cta-btn span {
+      font-size: 12px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
+    }
+
+    #appShell .wallet-label-row,
+    #appShell .wallet-label-row span {
+      font-size: 12px !important;
+      line-height: 1.25 !important;
+      font-weight: 600 !important;
+    }
+
+    #appShell .wallet-action-link.wallet-topup-btn,
+    #appShell .wallet-action-link.wallet-topup-btn span,
+    #appShell .wallet-action-link.wallet-withdraw-btn,
+    #appShell .wallet-action-link.wallet-withdraw-btn span {
+      font-size: 12px !important;
+      line-height: 1.2 !important;
+      font-weight: 700 !important;
+    }
+
+    #appShell .promo-cta-btn,
+    #appShell .promo-cta-btn span {
+      font-size: 11.5px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
+    }
+
+    #appShell .image-swiper-cta,
+    #appShell .image-swiper-cta span {
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
+    }
+
+    #appShell .empty-refresh-btn,
+    #appShell .empty-refresh-btn span,
+    #appShell .empty-latest-btn,
+    #appShell .empty-latest-btn span {
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
     }
 
     .hidden {
@@ -265,6 +316,8 @@
       background: var(--pink-bg);
       display: flex;
       flex-direction: column;
+      font-size: 14px;
+      line-height: 1.4;
     }
 
     .main-scroll-area {
@@ -631,13 +684,14 @@
       margin-top: 12px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      text-decoration:none;
+      gap: 7px;
+      text-decoration: none;
       border: none;
       background: #ffffff;
       color: var(--pink-dark);
       font-weight: 800;
       font-size: 12px;
+      line-height: 1.2;
       padding: 8px 14px;
       border-radius: 9999px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -732,6 +786,7 @@
       align-items: center;
       gap: 6px;
       font-size: 12px;
+      line-height: 1.25;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.92);
     }
@@ -775,8 +830,8 @@
     }
 
     .balance-history-link {
-      width: 25px;
-      height: 25px;
+      width: 27px;
+      height: 27px;
       border-radius: 40px;
       background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(6px);
@@ -816,6 +871,7 @@
       color: var(--pink-dark);
       font-weight: 700;
       font-size: 12px;
+      line-height: 1.2;
       padding: 8px 12px;
       border-radius: 16px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -844,6 +900,7 @@
       color: #ffffff;
       font-weight: 700;
       font-size: 12px;
+      line-height: 1.2;
       padding: 8px 12px;
       border-radius: 16px;
       transition: background-color 0.2s ease, transform 0.15s ease;
@@ -919,9 +976,9 @@
 
     .service-label {
       font-size: 11px;
+      line-height: 1.25;
       font-weight: 700;
       color: #1f2937;
-      line-height: 1.25;
     }
 
     /* Sliding promo banner carousel */
@@ -1076,8 +1133,9 @@
       background: #ffffff;
       color: var(--pink-dark);
       font-weight: 800;
-      font-size: 12px;
-      padding: 10px 14px;
+      font-size: 11.5px;
+      line-height: 1.2;
+      padding: 9px 13px;
       border-radius: 9999px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
       display: inline-flex;
@@ -1274,6 +1332,7 @@
       background: linear-gradient(90deg, #ff1f8a 0%, #ff5ca8 100%);
       color: #ffffff;
       font-size: 11px;
+      line-height: 1.2;
       font-weight: 800;
       padding: 7px 12px;
       border-radius: 12px;
@@ -1298,7 +1357,7 @@
       animation: fa-spin 0.75s linear infinite;
     }
 
-    /* Desain B: Card Kosong Produk Terbaru (Ilustrasi Orang + Tas Belanja + Jarak Lega dari Judul) */
+    /* Desain B: Card Kosong Produk Terbaru (Ilustrasi Orang + Tas Belanja + Desain Modern) */
     .empty-latest-card {
       position: relative;
       overflow: hidden;
@@ -1410,6 +1469,7 @@
       background: linear-gradient(90deg, #e60c73 0%, #ff1f8a 55%, #ff5ca8 100%);
       color: #ffffff;
       font-size: 11px;
+      line-height: 1.2;
       font-weight: 800;
       padding: 8px 14px;
       border-radius: 13px;
@@ -1607,8 +1667,9 @@
       background: linear-gradient(90deg, #ff1f8a, #ff5ca8);
       color: #ffffff;
       font-size: 11px;
+      line-height: 1.2;
       font-weight: 800;
-      padding: 9px 13px;
+      padding: 8px 12px;
       border-radius: 14px;
       display: inline-flex;
       align-items: center;
@@ -1988,7 +2049,8 @@
     }
 
     .nav-tab-label {
-      font-size: 11px;
+      font-size: 11px !important;
+      line-height: 1.2 !important;
       font-weight: 600;
       margin-top: 2px;
     }
@@ -2117,7 +2179,7 @@
       .wallet-action-link.wallet-withdraw-btn {
         justify-content: center;
         width: 100%;
-        padding: 10px 12px;
+        padding: 9px 10px;
       }
 
       .image-swiper-media {
@@ -2181,25 +2243,25 @@
         width: 160px;
       }
       .service-label {
-        font-size: 12px;
+        font-size: 11.5px;
       }
       .promo-heading-italic,
       .promo-heading {
-        font-size: 16px;
+        font-size: 15.5px;
       }
       .promo-percent {
-        font-size: 26px;
+        font-size: 24px;
       }
       .nearby-title,
       .swiper-heading,
       .latest-products-heading {
-        font-size: 16px;
+        font-size: 15px;
       }
       .image-swiper-media {
         max-height: 230px;
       }
       .image-swiper-heading {
-        font-size: 15px;
+        font-size: 14.5px;
       }
       .bottom-nav {
         padding: 8px 24px;
