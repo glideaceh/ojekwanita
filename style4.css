@@ -25,18 +25,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    #appShell {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
+    html,
+    body {
+      margin: 0;
+      padding: 0;
       min-height: 100vh;
-      overflow-x: clip;
-      background: var(--pink-bg);
-      display: flex;
-      flex-direction: column;
+      width: 100%;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
+      background: radial-gradient(circle at top left, #ffe6f2 0%, #fff8fb 48%, #f8e8f2 100%);
       color: var(--ink-dark);
     }
 
@@ -107,7 +103,7 @@
       font-weight: 800 !important;
     }
 
-    #appShell .hidden {
+    .hidden {
       display: none !important;
     }
 
@@ -312,6 +308,18 @@
       flex: 1;
     }
 
+    /* Main app shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--pink-bg);
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
     .main-scroll-area {
       flex: 1;
       width: 100%;
@@ -412,34 +420,35 @@
       pointer-events: none;
     }
 
-    /* Top Header Bar — Dikunci agar search & cart tidak bergeser */
-    #appShell .hero-header {
+    .hero-header {
       position: relative;
       z-index: 20;
       padding: 16px 16px 8px;
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-wrap: nowrap !important;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      width: 100%;
       max-width: 896px;
+      width: 100%;
       margin: 0 auto;
     }
 
-    #appShell .brand-group {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      gap: 8px;
-      flex: 0 1 auto;
+    .brand-group {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
     .brand-logo-box {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(10px);
@@ -452,30 +461,27 @@
     }
 
     .brand-logo-svg {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
     }
 
-    #appShell .brand-group > div:last-child {
+    .brand-text-wrap {
       min-width: 0;
     }
 
     .brand-title-row {
       display: flex;
       align-items: center;
-      gap: 5px;
-      min-width: 0;
+      gap: 6px;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .brand-badge {
@@ -500,145 +506,187 @@
       text-overflow: ellipsis;
     }
 
-    /* Wadah kanan: search + cart selalu sejajar & tidak menggeser cart */
-    #appShell .header-actions {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: flex-end !important;
-      flex-wrap: nowrap !important;
+    /* Header right actions: 1 baris sejajar horizontal */
+    .header-actions {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
       gap: 8px;
-      flex: 1 1 auto;
-      min-width: 0;
-      margin: 0 !important;
+      flex: 0 0 auto;
+      width: auto;
+      margin-left: auto;
     }
 
-    #appShell form.hero-search-form {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.96);
-      color: #111827;
-      height: 34px;
-      padding: 0 6px 0 11px !important;
-      margin: 0 !important;
-      border-radius: 9999px !important;
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      flex: 1 1 auto;
-      width: 100%;
-      max-width: 190px;
-      min-width: 96px;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    /* Tombol ikon search saja */
+    .search-icon-trigger {
+      width: 35px;
+      height: 35px;
+      min-width: 35px;
+      border-radius: 50px;
+      background: linear-gradient(145deg, #ffffff 0%, #fff0f7 100%);
+      color: var(--pink-dark);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px -3px rgba(17, 24, 39, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      flex-shrink: 0;
+      font-size: 15px;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-smooth), background 0.25s ease, color 0.25s ease;
     }
 
-    #appShell form.hero-search-form:focus-within {
+    .search-icon-trigger:hover {
       background: #ffffff;
-      border-color: #ffffff;
+      color: var(--pink-primary);
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 10px 22px -4px rgba(17, 24, 39, 0.24), 0 0 0 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .search-icon-trigger:active {
+      transform: scale(0.92);
+    }
+
+    .search-icon-trigger.is-active {
+      background: #ffffff;
+      color: var(--pink-primary);
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Smooth slide-down drawer dari atas */
+    .search-drawer-wrap {
+      position: relative;
+      z-index: 20;
+      max-width: 896px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      padding: 0 16px 0;
+      transition:
+        grid-template-rows 0.42s var(--ease-spring),
+        opacity 0.28s var(--ease-smooth),
+        padding 0.42s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .search-drawer-wrap.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      padding: 2px 16px 10px;
+      pointer-events: auto;
+    }
+
+    .search-drawer-inner {
+      overflow: hidden;
+      min-height: 0;
+      padding: 2px 2px 6px;
+    }
+
+    .search-drawer-slide {
+      transform: translateY(-14px) scale(0.98);
+      transition: transform 0.42s var(--ease-spring);
+    }
+
+    .search-drawer-wrap.is-open .search-drawer-slide {
+      transform: translateY(0) scale(1);
+    }
+
+    .hero-search-form {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.98);
+      color: #111827;
+      padding: 7px 8px 7px 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 24px -6px rgba(17, 24, 39, 0.22);
+      width: 100%;
+      min-width: 0;
     }
 
     .hero-search-icon {
       color: var(--pink-primary);
-      font-size: 12px;
+      font-size: 13px;
       flex-shrink: 0;
-      line-height: 1;
-      transition: transform 0.2s ease;
     }
 
-    #appShell form.hero-search-form:focus-within .hero-search-icon {
-      transform: scale(1.08);
-    }
-
-    #appShell form.hero-search-form .input,
-    #appShell form.hero-search-form input[type="search"] {
-      flex: 1 1 auto;
-      width: 100% !important;
-      min-width: 0 !important;
-      height: 100%;
-      border: none !important;
-      background: transparent !important;
-      color: #111827 !important;
-      font-size: 11.5px !important;
+    .hero-search-form .input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: #111827;
+      font-size: 12px;
       font-weight: 600;
-      padding: 0 !important;
-      margin: 0 !important;
-      outline: none !important;
-      box-shadow: none !important;
+      padding: 3px 0;
+      outline: none;
     }
 
-    #appShell form.hero-search-form .input::-webkit-search-cancel-button,
-    #appShell form.hero-search-form .input::-webkit-search-decoration,
-    #appShell form.hero-search-form .input::-webkit-search-results-button,
-    #appShell form.hero-search-form .input::-webkit-search-results-decoration {
+    .hero-search-form .input::-webkit-search-cancel-button,
+    .hero-search-form .input::-webkit-search-decoration,
+    .hero-search-form .input::-webkit-search-results-button,
+    .hero-search-form .input::-webkit-search-results-decoration {
       -webkit-appearance: none;
       appearance: none;
       display: none;
     }
 
-    #appShell form.hero-search-form .input::placeholder {
+    .hero-search-form .input::placeholder {
       color: #9ca3af;
       font-weight: 500;
     }
 
-    #appShell .search-custom-clear {
-      width: 22px;
-      height: 22px;
-      min-width: 22px;
-      min-height: 22px;
-      padding: 0 !important;
-      margin: 0 !important;
+    .search-custom-clear {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
       border-radius: 9999px;
       border: none;
       background: linear-gradient(135deg, #ff1f8a 0%, #ff5ca8 100%);
       color: #ffffff;
-      display: inline-flex !important;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 10px;
-      line-height: 1;
+      font-size: 10.5px;
       box-shadow: 0 4px 10px -2px rgba(255, 31, 138, 0.45);
-      transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease, filter 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.25s var(--ease-spring), filter 0.2s ease;
     }
 
-    #appShell .search-custom-clear:hover {
+    .search-custom-clear:hover {
       filter: brightness(1.06);
-      transform: scale(1.08) rotate(90deg);
-      box-shadow: 0 6px 14px -2px rgba(255, 31, 138, 0.58);
+      transform: scale(1.08);
     }
 
-    #appShell .search-custom-clear:active {
-      transform: scale(0.9) rotate(90deg);
+    .search-custom-clear:active {
+      transform: scale(0.9);
     }
 
-    /* Modern Animated Cart Button — Tetap pada posisinya */
-    #appShell a.cart-btn {
+    /* Modern Animated Cart Button */
+    .cart-btn {
       position: relative;
-      width: 34px;
-      height: 34px;
-      min-width: 34px;
-      min-height: 34px;
-      padding: 0 !important;
-      margin: 0 !important;
-      border-radius: 50% !important;
+      width: 35px;
+      height: 35px;
+      min-width: 35px;
+      border-radius: 50px;
       background: linear-gradient(145deg, #ffffff 0%, #fff0f7 100%);
       color: var(--pink-dark);
       border: 1px solid rgba(255, 255, 255, 0.85);
-      display: inline-flex !important;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 6px 16px -3px rgba(17, 24, 39, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-      flex: 0 0 34px !important;
-      flex-shrink: 0 !important;
+      flex-shrink: 0;
       font-size: 15px;
-      line-height: 1;
       overflow: hidden;
       transition: transform 0.32s var(--ease-spring), box-shadow 0.3s var(--ease-smooth), background 0.3s ease, color 0.25s ease;
     }
 
-    #appShell a.cart-btn::before {
+    .cart-btn::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -648,22 +696,22 @@
       pointer-events: none;
     }
 
-    #appShell a.cart-btn:hover {
+    .cart-btn:hover {
       background: #ffffff;
       color: var(--pink-primary);
       transform: translateY(-2px) scale(1.04);
       box-shadow: 0 10px 22px -4px rgba(17, 24, 39, 0.24), 0 0 0 2px rgba(255, 255, 255, 0.55);
     }
 
-    #appShell a.cart-btn:hover::before {
+    .cart-btn:hover::before {
       transform: translateX(120%);
     }
 
-    #appShell a.cart-btn:hover .cart-icon-anim {
+    .cart-btn:hover .cart-icon-anim {
       transform: scale(1.12) rotate(-8deg);
     }
 
-    #appShell a.cart-btn:active {
+    .cart-btn:active {
       transform: scale(0.92);
       box-shadow: 0 3px 8px -2px rgba(17, 24, 39, 0.18);
     }
@@ -672,7 +720,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      line-height: 1;
       animation: cartFloatPulse 3.2s ease-in-out infinite;
       transition: transform 0.32s var(--ease-spring);
     }
@@ -683,7 +730,7 @@
       z-index: 20;
       padding: 8px 16px 24px;
       display: grid;
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-columns: 7fr 5fr;
       align-items: end;
       gap: 8px;
       max-width: 896px;
@@ -693,7 +740,6 @@
 
     .hero-left {
       padding-bottom: 8px;
-      min-width: 0;
     }
 
     .hero-headline {
@@ -722,7 +768,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      text-decoration: none;
+      text-decoration:none;
       border: none;
       background: #ffffff;
       color: var(--pink-dark);
@@ -747,12 +793,10 @@
       display: flex;
       justify-content: flex-end;
       align-items: flex-end;
-      min-width: 0;
     }
 
     .rider-svg {
       width: 144px;
-      max-width: 100%;
       height: auto;
       filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.16));
       transition: transform 0.35s var(--ease-spring);
@@ -869,8 +913,8 @@
     }
 
     .balance-history-link {
-      width: 27px;
-      height: 27px;
+      width: 25px;
+      height: 25px;
       border-radius: 40px;
       background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(6px);
@@ -1396,7 +1440,7 @@
       animation: fa-spin 0.75s linear infinite;
     }
 
-    /* Desain B: Card Kosong Produk Terbaru */
+    /* Desain B: Card Kosong Produk Terbaru (Ilustrasi Orang + Tas Belanja + Desain Modern) */
     .empty-latest-card {
       position: relative;
       overflow: hidden;
@@ -1533,7 +1577,7 @@
       animation: fa-spin 0.75s linear infinite;
     }
 
-    /* Card Slide Image Swiper */
+    /* Card Slide Image Swiper: Teks di bawah gambar + gap antar slide tanpa overlap */
     .image-swiper-section {
       display: flex;
       flex-direction: column;
@@ -1749,7 +1793,7 @@
       background: var(--pink-primary);
     }
 
-    /* Produk Terbaru Section */
+    /* Produk Terbaru Section Header & Spacing Lega */
     .latest-products-section {
       display: flex;
       flex-direction: column;
@@ -1793,6 +1837,7 @@
       animation: latestBadgeGlow 2.8s ease-in-out infinite;
     }
 
+    /* --- KONTANER UTAMA PRODUK TERBARU --- */
     .item-head {
       display: flex !important;
       flex-wrap: nowrap !important;
@@ -2198,33 +2243,7 @@
       gap: 16px;
     }
 
-    /* Layar kecil / widget sempit */
-    @media (max-width: 479px) {
-      #appShell .brand-badge {
-        display: none;
-      }
-
-      #appShell .brand-tagline {
-        display: none;
-      }
-
-      #appShell form.hero-search-form {
-        max-width: none;
-        min-width: 0;
-        height: 32px;
-        padding: 0 5px 0 9px !important;
-      }
-
-      #appShell a.cart-btn {
-        width: 32px;
-        height: 32px;
-        min-width: 32px;
-        min-height: 32px;
-        flex: 0 0 32px !important;
-        font-size: 14px;
-      }
-    }
-
+    /* Layar kecil (HP): pindahkan tombol Top Up & Withdraw ke bawah nominal */
     @media (max-width: 639px) {
       .wallet-row {
         flex-direction: column;
@@ -2277,34 +2296,28 @@
       }
     }
 
+    /* Responsive breakpoints */
     @media (min-width: 640px) {
-      #appShell .hero-header {
+      .hero-header {
         padding: 20px 24px 8px;
-        gap: 14px;
+      }
+      .search-drawer-wrap {
+        padding: 0 24px 0;
+      }
+      .search-drawer-wrap.is-open {
+        padding: 2px 24px 12px;
       }
       .hero-body {
         padding: 8px 24px 24px;
       }
       .brand-title {
-        font-size: 19px;
+        font-size: 20px;
       }
       .brand-tagline {
         font-size: 12px;
       }
-      #appShell form.hero-search-form {
-        max-width: 300px;
-        height: 36px;
-      }
-      #appShell form.hero-search-form .input,
-      #appShell form.hero-search-form input[type="search"] {
-        font-size: 12px !important;
-      }
-      #appShell a.cart-btn {
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
-        min-height: 36px;
-        flex: 0 0 36px !important;
+      .hero-search-form .input {
+        font-size: 12px;
       }
       .hero-headline {
         font-size: 25px;
@@ -2341,6 +2354,7 @@
       }
     }
 
+    /* Reduced motion support */
     @media (prefers-reduced-motion: reduce) {
       .anim-fade-up,
       .anim-float,
@@ -2355,6 +2369,9 @@
       .toast-banner,
       .cart-btn,
       .cart-icon-anim,
+      .search-icon-trigger,
+      .search-drawer-wrap,
+      .search-drawer-slide,
       .search-custom-clear,
       .balance-history-link,
       .item-row,
