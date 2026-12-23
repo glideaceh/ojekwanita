@@ -1,4 +1,4 @@
-    function getMenuUrl(menuId) {
+ function getMenuUrl(menuId) {
       const url = MENU_LINKS[menuId];
       return url && String(url).trim().length > 0 ? String(url).trim() : '#';
     }
