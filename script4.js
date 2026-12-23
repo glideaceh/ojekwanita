@@ -1,55 +1,5 @@
-    function getMenuLinks() {
-      return typeof MENU_LINKS !== 'undefined' && MENU_LINKS ? MENU_LINKS : DEFAULT_MENU_LINKS;
-    }
-
-    function getWalletLinks() {
-      return typeof WALLET_LINKS !== 'undefined' && WALLET_LINKS ? WALLET_LINKS : DEFAULT_WALLET_LINKS;
-    }
-
-    function getSwiperSlides() {
-      return Array.isArray(typeof IMAGE_SWIPER_SLIDES !== 'undefined' ? IMAGE_SWIPER_SLIDES : null) && IMAGE_SWIPER_SLIDES.length > 0
-        ? IMAGE_SWIPER_SLIDES
-        : DEFAULT_IMAGE_SWIPER_SLIDES;
-    }
-
-    function getNearbyProductsList() {
-      return Array.isArray(typeof NEARBY_PRODUCTS !== 'undefined' ? NEARBY_PRODUCTS : null) ? NEARBY_PRODUCTS : [];
-    }
-
-    function getLatestProductsList() {
-      return Array.isArray(typeof LATEST_PRODUCTS !== 'undefined' ? LATEST_PRODUCTS : null) ? LATEST_PRODUCTS : [];
-    }
-
-    const appRefreshTimers = typeof refreshTimers !== 'undefined' && refreshTimers
-      ? refreshTimers
-      : { nearby: null, latest: null };
-
-    const appState = typeof state !== 'undefined' && state
-      ? state
-      : {
-          activeTab: 'home',
-          city: 'Banda Aceh',
-          balance: 125000,
-          balanceHidden: false,
-          carouselIndex: 0,
-          carouselTotal: 3,
-          carouselTimer: null,
-          carouselTouchStartX: 0,
-          imageSwiperIndex: 0,
-          imageSwiperTotal: DEFAULT_IMAGE_SWIPER_SLIDES.length,
-          imageSwiperTimer: null,
-          imageSwiperTouchStartX: 0,
-          imageSwiperGapPx: 14,
-          services: DEFAULT_SERVICES
-        };
-
-    if (!Array.isArray(appState.services) || appState.services.length === 0) {
-      appState.services = DEFAULT_SERVICES;
-    }
-
     function getMenuUrl(menuId) {
-      const links = getMenuLinks();
-      const url = links[menuId];
+      const url = MENU_LINKS[menuId];
       return url && String(url).trim().length > 0 ? String(url).trim() : '#';
     }
 
@@ -69,20 +19,19 @@
         if (menuId) el.setAttribute('href', getMenuUrl(menuId));
       });
 
-      const walletLinks = getWalletLinks();
       const topupEl = document.getElementById('topupLink');
-      if (topupEl && walletLinks.topup) topupEl.href = walletLinks.topup;
+      if (topupEl && WALLET_LINKS.topup) topupEl.href = WALLET_LINKS.topup;
 
       const withdrawEl = document.getElementById('withdrawLink');
-      if (withdrawEl && walletLinks.withdraw) withdrawEl.href = walletLinks.withdraw;
+      if (withdrawEl && WALLET_LINKS.withdraw) withdrawEl.href = WALLET_LINKS.withdraw;
 
       const balanceHistoryEl = document.getElementById('balanceHistoryLink');
-      if (balanceHistoryEl && walletLinks.balanceHistory) balanceHistoryEl.href = walletLinks.balanceHistory;
+      if (balanceHistoryEl && WALLET_LINKS.balanceHistory) balanceHistoryEl.href = WALLET_LINKS.balanceHistory;
     }
 
     function syncStickyHeroDarkState() {
       const hero = document.getElementById('heroBanner');
-      if (!hero || appState.activeTab !== 'home') {
+      if (!hero || state.activeTab !== 'home') {
         hero?.classList.remove('is-scrolled');
         return;
       }
@@ -106,7 +55,7 @@
       const grid = document.getElementById('serviceGrid');
       if (!grid) return;
 
-      grid.innerHTML = appState.services.map((srv) => `
+      grid.innerHTML = state.services.map((srv) => `
         <a href="${getMenuUrl(srv.id)}" class="service-tile">
           ${getServiceBadgeHTML(srv)}
           <span class="service-label">${srv.name}</span>
@@ -114,6 +63,9 @@
       `).join('');
     }
 
+    /**
+     * Card Kosong Produk Terdekat (Desain Horizontal Radar)
+     */
     function renderEmptyNearbyCard(immediateMount = false) {
       const container = document.getElementById('nearbyProductsContainer');
       if (!container) return;
@@ -151,6 +103,9 @@
       }
     }
 
+    /**
+     * Card Kosong Produk Terbaru (Ilustrasi Orang + Tas Belanja + Desain Modern)
+     */
     function renderEmptyLatestCard(immediateMount = false) {
       const container = document.getElementById('latestProductsContainer');
       if (!container) return;
@@ -213,9 +168,8 @@
       const container = document.getElementById('nearbyProductsContainer');
       if (!container) return;
 
-      const nearbyList = getNearbyProductsList();
-      if (nearbyList.length > 0) {
-        const cardsHtml = nearbyList.map((item, idx) => {
+      if (Array.isArray(NEARBY_PRODUCTS) && NEARBY_PRODUCTS.length > 0) {
+        const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => {
           const strikeHtml = item.strikePrice
             ? `<strike class="item-price-coret">${item.strikePrice}</strike>`
             : '';
@@ -251,11 +205,11 @@
         btn.classList.add('is-spinning');
       }
 
-      if (appRefreshTimers.nearby) {
-        clearTimeout(appRefreshTimers.nearby);
+      if (refreshTimers.nearby) {
+        clearTimeout(refreshTimers.nearby);
       }
 
-      appRefreshTimers.nearby = setTimeout(() => {
+      refreshTimers.nearby = setTimeout(() => {
         renderNearbyProducts(true);
         const nextBtn = document.getElementById('refreshNearbyBtn');
         if (nextBtn) {
@@ -269,9 +223,8 @@
       const container = document.getElementById('latestProductsContainer');
       if (!container) return;
 
-      const latestList = getLatestProductsList();
-      if (latestList.length > 0) {
-        const cardsHtml = latestList.map((item, idx) => {
+      if (Array.isArray(LATEST_PRODUCTS) && LATEST_PRODUCTS.length > 0) {
+        const cardsHtml = LATEST_PRODUCTS.map((item, idx) => {
           const strikeHtml = item.strikePrice
             ? `<strike class="item-price-coret">${item.strikePrice}</strike>`
             : '';
@@ -307,11 +260,11 @@
         btn.classList.add('is-spinning');
       }
 
-      if (appRefreshTimers.latest) {
-        clearTimeout(appRefreshTimers.latest);
+      if (refreshTimers.latest) {
+        clearTimeout(refreshTimers.latest);
       }
 
-      appRefreshTimers.latest = setTimeout(() => {
+      refreshTimers.latest = setTimeout(() => {
         renderLatestProducts(true);
         const nextBtn = document.getElementById('refreshLatestBtn');
         if (nextBtn) {
@@ -326,18 +279,53 @@
       const eyeEl = document.getElementById('balanceEyeIcon');
       if (!textEl || !eyeEl) return;
 
-      if (appState.balanceHidden) {
+      if (state.balanceHidden) {
         textEl.textContent = 'Rp ••••••';
         eyeEl.className = 'fa-regular fa-eye-slash';
       } else {
-        textEl.textContent = formatRupiah(appState.balance);
+        textEl.textContent = formatRupiah(state.balance);
         eyeEl.className = 'fa-regular fa-eye';
       }
     }
 
     function toggleBalanceVisibility() {
-      appState.balanceHidden = !appState.balanceHidden;
+      state.balanceHidden = !state.balanceHidden;
       renderWalletBalance();
+    }
+
+    function toggleSearchBox(forceState) {
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !state.searchOpen;
+      state.searchOpen = nextOpen;
+
+      const drawer = document.getElementById('searchDrawer');
+      const btn = document.getElementById('searchToggleBtn');
+      const icon = document.getElementById('searchToggleIcon');
+      const input = document.getElementById('search');
+      const clearBtn = document.getElementById('searchClearBtn');
+
+      if (drawer) {
+        drawer.classList.toggle('is-open', nextOpen);
+        drawer.setAttribute('aria-hidden', String(!nextOpen));
+      }
+      if (btn) {
+        btn.classList.toggle('is-active', nextOpen);
+        btn.setAttribute('aria-expanded', String(nextOpen));
+        btn.setAttribute('aria-label', nextOpen ? 'Tutup pencarian' : 'Buka pencarian');
+      }
+      if (icon) {
+        icon.className = nextOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-magnifying-glass';
+      }
+      if (input) {
+        input.tabIndex = nextOpen ? 0 : -1;
+        if (nextOpen) {
+          setTimeout(() => input.focus({ preventScroll: true }), 120);
+        } else {
+          input.blur();
+        }
+      }
+      if (clearBtn) {
+        clearBtn.tabIndex = nextOpen ? 0 : -1;
+      }
     }
 
     function toggleSearchClearBtn() {
@@ -358,34 +346,33 @@
 
     function updatePromoCarouselUI() {
       const track = document.getElementById('promoBannerTrack');
-      if (track) track.style.transform = `translateX(-${appState.carouselIndex * 100}%)`;
+      if (track) track.style.transform = `translateX(-${state.carouselIndex * 100}%)`;
 
       const dots = document.querySelectorAll('#promoCarouselDots .banner-dot');
       dots.forEach((dot, idx) => {
-        dot.classList.toggle('is-active', idx === appState.carouselIndex);
+        dot.classList.toggle('is-active', idx === state.carouselIndex);
       });
     }
 
     function goToPromoSlide(index) {
-      const total = appState.carouselTotal || 3;
-      appState.carouselIndex = ((index % total) + total) % total;
+      const total = state.carouselTotal;
+      state.carouselIndex = ((index % total) + total) % total;
       updatePromoCarouselUI();
       restartCarouselAutoSlide();
     }
 
     function startCarouselAutoSlide() {
       stopCarouselAutoSlide();
-      const total = appState.carouselTotal || 3;
-      appState.carouselTimer = setInterval(() => {
-        appState.carouselIndex = (appState.carouselIndex + 1) % total;
+      state.carouselTimer = setInterval(() => {
+        state.carouselIndex = (state.carouselIndex + 1) % state.carouselTotal;
         updatePromoCarouselUI();
       }, 4200);
     }
 
     function stopCarouselAutoSlide() {
-      if (appState.carouselTimer) {
-        clearInterval(appState.carouselTimer);
-        appState.carouselTimer = null;
+      if (state.carouselTimer) {
+        clearInterval(state.carouselTimer);
+        state.carouselTimer = null;
       }
     }
 
@@ -404,16 +391,16 @@
     function handleCarouselTouchStart(e) {
       pauseCarouselAutoSlide();
       if (e.touches && e.touches.length > 0) {
-        appState.carouselTouchStartX = e.touches[0].clientX;
+        state.carouselTouchStartX = e.touches[0].clientX;
       }
     }
 
     function handleCarouselTouchEnd(e) {
       if (e.changedTouches && e.changedTouches.length > 0) {
-        const deltaX = e.changedTouches[0].clientX - appState.carouselTouchStartX;
+        const deltaX = e.changedTouches[0].clientX - state.carouselTouchStartX;
         if (Math.abs(deltaX) > 40) {
-          if (deltaX < 0) goToPromoSlide(appState.carouselIndex + 1);
-          else goToPromoSlide(appState.carouselIndex - 1);
+          if (deltaX < 0) goToPromoSlide(state.carouselIndex + 1);
+          else goToPromoSlide(state.carouselIndex - 1);
           return;
         }
       }
@@ -425,10 +412,9 @@
       const dotsWrap = document.getElementById('imageSwiperDots');
       if (!track || !dotsWrap) return;
 
-      const slides = getSwiperSlides();
-      appState.imageSwiperTotal = slides.length;
+      state.imageSwiperTotal = IMAGE_SWIPER_SLIDES.length;
 
-      track.innerHTML = slides.map((slide) => {
+      track.innerHTML = IMAGE_SWIPER_SLIDES.map((slide) => {
         const targetUrl = slide.link || '#';
         return `
           <div onclick="if ('${targetUrl}' !== '#') window.location.href='${targetUrl}';" role="button" tabindex="0"
@@ -457,9 +443,9 @@
         `;
       }).join('');
 
-      dotsWrap.innerHTML = slides.map((_, idx) => `
+      dotsWrap.innerHTML = IMAGE_SWIPER_SLIDES.map((_, idx) => `
         <button type="button" data-swiper-slide="${idx}" onclick="goToImageSwiperSlide(${idx})"
-          aria-label="Gambar ${idx + 1}" class="swiper-dot-btn ${idx === appState.imageSwiperIndex ? 'is-active' : ''}"></button>
+          aria-label="Gambar ${idx + 1}" class="swiper-dot-btn ${idx === state.imageSwiperIndex ? 'is-active' : ''}"></button>
       `).join('');
     }
 
@@ -468,46 +454,44 @@
       const track = document.getElementById('imageSwiperTrack');
       if (track && frame) {
         const slideWidth = frame.clientWidth;
-        const offsetPx = appState.imageSwiperIndex * (slideWidth + (appState.imageSwiperGapPx || 14));
+        const offsetPx = state.imageSwiperIndex * (slideWidth + state.imageSwiperGapPx);
         track.style.transform = `translate3d(-${offsetPx}px, 0, 0)`;
       }
 
       const dots = document.querySelectorAll('#imageSwiperDots .swiper-dot-btn');
       dots.forEach((dot, idx) => {
-        dot.classList.toggle('is-active', idx === appState.imageSwiperIndex);
+        dot.classList.toggle('is-active', idx === state.imageSwiperIndex);
       });
     }
 
     function goToImageSwiperSlide(index) {
-      const total = appState.imageSwiperTotal;
+      const total = state.imageSwiperTotal;
       if (!total) return;
-      appState.imageSwiperIndex = ((index % total) + total) % total;
+      state.imageSwiperIndex = ((index % total) + total) % total;
       updateImageSwiperUI();
       startImageSwiperAutoSlide();
     }
 
     function nextImageSwiperSlide() {
-      goToImageSwiperSlide(appState.imageSwiperIndex + 1);
+      goToImageSwiperSlide(state.imageSwiperIndex + 1);
     }
 
     function prevImageSwiperSlide() {
-      goToImageSwiperSlide(appState.imageSwiperIndex - 1);
+      goToImageSwiperSlide(state.imageSwiperIndex - 1);
     }
 
     function startImageSwiperAutoSlide() {
       stopImageSwiperAutoSlide();
-      const total = appState.imageSwiperTotal;
-      if (!total) return;
-      appState.imageSwiperTimer = setInterval(() => {
-        appState.imageSwiperIndex = (appState.imageSwiperIndex + 1) % total;
+      state.imageSwiperTimer = setInterval(() => {
+        state.imageSwiperIndex = (state.imageSwiperIndex + 1) % state.imageSwiperTotal;
         updateImageSwiperUI();
       }, 4600);
     }
 
     function stopImageSwiperAutoSlide() {
-      if (appState.imageSwiperTimer) {
-        clearInterval(appState.imageSwiperTimer);
-        appState.imageSwiperTimer = null;
+      if (state.imageSwiperTimer) {
+        clearInterval(state.imageSwiperTimer);
+        state.imageSwiperTimer = null;
       }
     }
 
@@ -522,13 +506,13 @@
     function handleImageSwiperTouchStart(e) {
       pauseImageSwiperAutoSlide();
       if (e.touches && e.touches.length > 0) {
-        appState.imageSwiperTouchStartX = e.touches[0].clientX;
+        state.imageSwiperTouchStartX = e.touches[0].clientX;
       }
     }
 
     function handleImageSwiperTouchEnd(e) {
       if (e.changedTouches && e.changedTouches.length > 0) {
-        const deltaX = e.changedTouches[0].clientX - appState.imageSwiperTouchStartX;
+        const deltaX = e.changedTouches[0].clientX - state.imageSwiperTouchStartX;
         if (Math.abs(deltaX) > 38) {
           if (deltaX < 0) nextImageSwiperSlide();
           else prevImageSwiperSlide();
@@ -539,7 +523,7 @@
     }
 
     function switchTab(tabName) {
-      appState.activeTab = tabName;
+      state.activeTab = tabName;
 
       document.querySelectorAll('.tab-view').forEach((sec) => {
         sec.classList.toggle('hidden', sec.id !== `view-${tabName}`);
@@ -582,7 +566,7 @@
       }, 320);
     }
 
-    function initAppLayout() {
+    document.addEventListener('DOMContentLoaded', () => {
       applyLinksConfig();
       renderServiceGrid();
       renderNearbyProducts(false);
@@ -594,13 +578,6 @@
       updateImageSwiperUI();
       startImageSwiperAutoSlide();
       syncStickyHeroDarkState();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initAppLayout);
-    } else {
-      initAppLayout();
-    }
-
-    window.addEventListener('scroll', syncStickyHeroDarkState, { passive: true });
-    window.addEventListener('resize', updateImageSwiperUI, { passive: true });
+      window.addEventListener('scroll', syncStickyHeroDarkState, { passive: true });
+      window.addEventListener('resize', updateImageSwiperUI, { passive: true });
+    });
