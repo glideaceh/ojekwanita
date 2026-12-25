@@ -1,4 +1,4 @@
- function getMenuUrl(menuId) {
+function getMenuUrl(menuId) {
       const url = MENU_LINKS[menuId];
       return url && String(url).trim().length > 0 ? String(url).trim() : '#';
     }
@@ -170,34 +170,140 @@
       }
     }
 
+    function hitungWaktuTempuh(distanceStr) {
+      const km = parseFloat(String(distanceStr || '').replace(/[^\d.]/g, ''));
+      if (isNaN(km)) return '15-25 min';
+      const waktuMin = Math.round(km * 3) + 10;
+      const waktuMax = Math.round(km * 4) + 15;
+      return `${waktuMin}-${waktuMax} min`;
+    }
+
+    function susunUlangStrukturCard(card) {
+      const linkElement =
+        card.querySelector('.item-nearby-link') ||
+        card.querySelector('.item-link') ||
+        card.querySelector('a');
+
+      if (!linkElement || card.querySelector('.item-nearby-content-below')) return;
+
+      if (!linkElement.classList.contains('item-nearby-link')) {
+        linkElement.classList.add('item-nearby-link');
+      }
+
+      const titleEl =
+        card.querySelector('.item-nearby-title') ||
+        card.querySelector('.item-title') ||
+        card.querySelector('span');
+      const distanceEl = card.querySelector('.item-nearby-distance');
+      const imgElement =
+        linkElement.querySelector('.item-nearby-image') ||
+        linkElement.querySelector('.item-image') ||
+        linkElement.querySelector('img');
+
+      const titleText = titleEl ? titleEl.innerText.trim() : 'Toko Pilihan';
+
+      const distanceTextRaw = distanceEl ? distanceEl.innerText.trim() : '0.0 km';
+      const distanceTextClean = distanceTextRaw.replace(/[^\d., km]/gi, '').trim() || '0.0 km';
+
+      const seluruhTeksKartu = card.innerText || '';
+      const isTutup =
+        seluruhTeksKartu.toLowerCase().includes('tutup') ||
+        seluruhTeksKartu.toLowerCase().includes('closed');
+
+      const waktuTempuhReal = hitungWaktuTempuh(distanceTextClean);
+
+      linkElement.innerHTML = '';
+
+      const imgWrapper = document.createElement('div');
+      imgWrapper.className = 'item-nearby-img-wrapper';
+
+      if (imgElement) {
+        imgElement.classList.add('item-nearby-image');
+        imgWrapper.appendChild(imgElement);
+      }
+
+      if (isTutup) {
+        imgWrapper.classList.add('img-tutup-mode');
+        const floatingLabel = document.createElement('div');
+        floatingLabel.className = 'closed-badge-image';
+        floatingLabel.innerText = 'Di Luar Operasional';
+        imgWrapper.appendChild(floatingLabel);
+      }
+
+      linkElement.appendChild(imgWrapper);
+
+      const belowContent = document.createElement('div');
+      belowContent.className = 'item-nearby-content-below';
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'item-nearby-title';
+      titleDiv.innerText = titleText;
+      belowContent.appendChild(titleDiv);
+
+      const subtitleDiv = document.createElement('div');
+      subtitleDiv.className = 'item-nearby-subtitle';
+      subtitleDiv.innerText = 'Toko Sekitaran anda';
+      belowContent.appendChild(subtitleDiv);
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'item-nearby-meta-row';
+
+      const teksBukaTutup = isTutup ? 'Tutup' : 'Buka';
+      const classBukaTutup = isTutup ? 'status-tutup' : 'status-buka';
+
+      metaRow.innerHTML = `
+        <span class="badge-status ${classBukaTutup}">${teksBukaTutup}</span>
+        <div class="meta-item"><i class="fas fa-map-marker-alt"></i> ${distanceTextClean}</div>
+        <div class="meta-item"><i class="far fa-clock"></i> ${waktuTempuhReal}</div>
+      `;
+
+      belowContent.appendChild(metaRow);
+      linkElement.appendChild(belowContent);
+    }
+
     function renderNearbyProducts(immediateMount = false) {
       const container = document.getElementById('nearbyProductsContainer');
       if (!container) return;
 
       if (Array.isArray(NEARBY_PRODUCTS) && NEARBY_PRODUCTS.length > 0) {
-        const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => {
-          const strikeHtml = item.strikePrice
-            ? `<strike class="item-price-coret">${item.strikePrice}</strike>`
-            : '';
-          return `
-            <div class="item-row" style="animation-delay: ${idx * 0.06}s;">
-              <a href="${item.url || '#'}" class="item-link">
-                <img src="${item.image}" alt="${item.title}" loading="lazy" class="item-image" />
-                <div class="item-title">${item.title}</div>
-                ${strikeHtml}
-                <div class="item-price-format">${item.price}</div>
-              </a>
-            </div>
-          `;
-        }).join('');
+        const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => `
+          <div class="item-nearby-row" style="animation-delay: ${idx * 0.06}s;">
+            <a href="${item.url || '#'}" class="item-nearby-link">
+              <img src="${item.image}" alt="${item.title}" loading="lazy" class="item-nearby-image" />
+              <span class="item-nearby-title">${item.title}</span>
+              <span class="item-nearby-distance">${item.distance || '0.0 km'}</span>
+              ${item.isClosed ? '<span>Tutup</span>' : '<span>Buka</span>'}
+            </a>
+          </div>
+        `).join('');
 
-        container.innerHTML = `<div class="item-head">${cardsHtml}</div>`;
+        container.innerHTML = `<div class="item-nearby-head">${cardsHtml}</div>`;
+        container.querySelectorAll('.item-nearby-row').forEach(susunUlangStrukturCard);
+        return;
+      }
+
+      const injectedRows = container.querySelectorAll('.item-nearby-row, .item-row');
+      if (injectedRows.length > 0) {
+        let scrollWrap = container.querySelector('.item-nearby-head, .item-head');
+        if (!scrollWrap) {
+          scrollWrap = document.createElement('div');
+          scrollWrap.className = 'item-nearby-head';
+          container.innerHTML = '';
+          container.appendChild(scrollWrap);
+          injectedRows.forEach((row) => scrollWrap.appendChild(row));
+        }
+        scrollWrap.querySelectorAll('.item-nearby-row, .item-row').forEach(susunUlangStrukturCard);
         return;
       }
 
       const rawText = (container.textContent || '').trim();
-      const hasInjectedProducts = container.querySelector('.item-row') !== null;
-      if (hasInjectedProducts || (rawText.length > 0 && !rawText.includes('{lokasi_terdekat}'))) {
+      const isUnreplacedPlaceholder =
+        !rawText ||
+        rawText === '{loakasi_Terdekat}' ||
+        rawText === '{lokasi_terdekat}' ||
+        rawText === '{produk_terdekat}';
+
+      if (!isUnreplacedPlaceholder) {
         return;
       }
 
@@ -598,120 +704,3 @@
       window.addEventListener('scroll', syncStickyHeroDarkState, { passive: true });
       window.addEventListener('resize', updateImageSwiperUI, { passive: true });
     });
-    function hitungWaktuTempuh(distanceStr) {
-  const km = parseFloat(String(distanceStr || '').replace(/[^\d.]/g, ''));
-  if (isNaN(km)) return "15-25 min";
-  const waktuMin = Math.round(km * 3) + 10;
-  const waktuMax = Math.round(km * 4) + 15;
-  return `${waktuMin}-${waktuMax} min`;
-}
-
-function susunUlangStrukturCard(card) {
-  const linkElement = card.querySelector('.item-nearby-link');
-  
-  if (linkElement && !card.querySelector('.item-nearby-content-right')) {
-    const titleEl = card.querySelector('.item-nearby-title') || card.querySelector('span');
-    const distanceEl = card.querySelector('.item-nearby-distance');
-    const imgElement = linkElement.querySelector('.item-nearby-image');
-    
-    const titleText = titleEl ? titleEl.innerText.trim() : "Toko Pilihan";
-    
-    const distanceTextRaw = distanceEl ? distanceEl.innerText.trim() : "0.0 km";
-    const distanceTextClean = distanceTextRaw.replace(/[^\d., km]/gi, '').trim() || "0.0 km";
-    
-    const seluruhTeksKartu = card.innerText || "";
-    const isTutup =
-      seluruhTeksKartu.toLowerCase().includes('tutup') ||
-      seluruhTeksKartu.toLowerCase().includes('closed');
-    
-    const waktuTempuhReal = hitungWaktuTempuh(distanceTextClean);
-    
-    linkElement.innerHTML = '';
-    
-    const imgWrapper = document.createElement('div');
-    imgWrapper.className = 'item-nearby-img-wrapper';
-    
-    if (imgElement) {
-      imgWrapper.appendChild(imgElement);
-    }
-    
-    if (isTutup) {
-      imgWrapper.classList.add('img-tutup-mode');
-      const floatingLabel = document.createElement('div');
-      floatingLabel.className = 'closed-badge-image';
-      floatingLabel.innerText = 'Di Luar Operasional';
-      imgWrapper.appendChild(floatingLabel);
-    }
-    
-    linkElement.appendChild(imgWrapper);
-    
-    const rightContent = document.createElement('div');
-    rightContent.className = 'item-nearby-content-right';
-    
-    const titleDiv = document.createElement('div');
-    titleDiv.className = 'item-nearby-title';
-    titleDiv.innerText = titleText;
-    rightContent.appendChild(titleDiv);
-    
-    const subtitleDiv = document.createElement('div');
-    subtitleDiv.className = 'item-nearby-subtitle';
-    subtitleDiv.innerText = "Toko Sekitaran anda";
-    rightContent.appendChild(subtitleDiv);
-    
-    const metaRow = document.createElement('div');
-    metaRow.className = 'item-nearby-meta-row';
-    
-    const teksBukaTutup = isTutup ? "Tutup" : "Buka";
-    const classBukaTutup = isTutup ? "status-tutup" : "status-buka";
-    
-    metaRow.innerHTML = `
-      <span class="badge-status ${classBukaTutup}">${teksBukaTutup}</span>
-      <div class="meta-item"><i class="fas fa-map-marker-alt"></i> ${distanceTextClean}</div>
-      <div class="meta-item"><i class="far fa-clock"></i> ${waktuTempuhReal}</div>
-    `;
-    
-    rightContent.appendChild(metaRow);
-    linkElement.appendChild(rightContent);
-  }
-}
-
-function cekKetersediaanProduk() {
-  const containerGofood = document.getElementById('container-gofood');
-  if (!containerGofood) return;
-  
-  const rawText = (containerGofood.textContent || '').trim();
-  if (rawText.includes('{lokasi_terdekat}')) return;
-  
-  const jumlahProduk = containerGofood.querySelectorAll('.item-nearby-row').length;
-  
-  if (jumlahProduk === 0) {
-    const tombolApiContainer = document.getElementById('tombol-container-api');
-    if (tombolApiContainer) {
-      tombolApiContainer.style.display = 'none';
-    }
-    
-    if (!containerGofood.querySelector('.empty-nearby-card')) {
-      const emptyStateCard = document.createElement('div');
-      emptyStateCard.className = 'empty-nearby-card is-mounted';
-      emptyStateCard.innerHTML = `
-        <div class="empty-nearby-illustration">
-          <img src="https://res.cloudinary.com/durextrms/image/upload/v1779345951/Gemini_Generated_Image_95zq4i95zq4i95zq_y6kzwh.png" alt="Tidak ada toko">
-        </div>
-        <h3 class="empty-nearby-text">Tidak ada toko penjual disekitaran anda.</h3>
-        <p class="empty-nearby-subtext">Silakan ganti setelan GPS/lokasi Anda atau coba cari menu kuliner favorit Anda beberapa saat lagi.</p>
-      `;
-      
-      const targetPosisi = document.getElementById('produk-tambahan-api');
-      containerGofood.insertBefore(emptyStateCard, targetPosisi);
-    }
-  }
-}
-
-function initLokasiTerdekat() {
-  document.querySelectorAll('#container-gofood .item-nearby-row').forEach(susunUlangStrukturCard);
-  cekKetersediaanProduk();
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  initLokasiTerdekat();
-});
