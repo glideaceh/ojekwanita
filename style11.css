@@ -2774,3 +2774,8 @@
   color: #ff1f8a;
   font-size: 11px;
 }
+#nearbyProductsContainer .item-nearby-row>*:not(.item-nearby-link),
+#nearbyProductsContainer .item-nearby-link>*:not(.item-nearby-img-wrapper):not(.item-nearby-content-below),
+#nearbyProductsContainer .item-nearby-content-below>*:not(.item-nearby-title):not(.item-nearby-subtitle):not(.item-nearby-meta-row) {
+  display: none !important;
+}
