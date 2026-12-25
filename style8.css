@@ -2400,3 +2400,200 @@
         transition-duration: 0.05s !important;
       }
     }
+    
+    /* ==========================================================================
+   Daftar Produk Terdekat - Scroll Horizontal
+   ========================================================================== */
+.item-nearby-head {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  gap: 12px;
+  padding: 8px 2px 14px 2px;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.item-nearby-head::-webkit-scrollbar {
+  display: none;
+}
+
+.item-nearby-row {
+  flex: 0 0 285px !important;
+  width: 285px !important;
+  max-width: 82vw !important;
+  height: 112px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px -4px rgba(255, 31, 138, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #fce7f3;
+  box-sizing: border-box;
+  position: relative;
+  scroll-snap-align: start;
+}
+
+.item-nearby-row:active {
+  transform: scale(0.985);
+  background-color: #fff8fb;
+}
+
+.item-nearby-link {
+  text-decoration: none;
+  color: #1f1219;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.item-nearby-img-wrapper {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.item-nearby-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  margin: 0 !important;
+  border-radius: 20px 0 0 20px !important;
+  background-color: #fdf2f8;
+  transition: filter 0.3s ease;
+  display: block;
+}
+
+.img-tutup-mode .item-nearby-image {
+  filter: grayscale(100%) brightness(0.9);
+}
+
+.closed-badge-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(28, 30, 33, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  z-index: 2;
+}
+
+.item-nearby-content-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 14px;
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  gap: 4px;
+}
+
+.item-nearby-title {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f1219;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.item-nearby-subtitle {
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-nearby-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.badge-status {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.status-buka {
+  background-color: #e6f7ee;
+  color: #00aa5b;
+}
+
+.status-tutup {
+  background-color: #ffebe6;
+  color: #ff4757;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #475467;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.meta-item i {
+  color: #ff1f8a;
+  font-size: 11px;
+}
+#nearbyProductsContainer .item-head,
+#nearbyProductsContainer .item-nearby-head {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  gap: 11px !important;
+  padding: 12px 4px 16px 4px !important;
+}
+
+#nearbyProductsContainer .item-head::-webkit-scrollbar,
+#nearbyProductsContainer .item-nearby-head::-webkit-scrollbar {
+  display: none;
+}
+
+#nearbyProductsContainer .item-row,
+#nearbyProductsContainer .item-nearby-row {
+  flex: 0 0 165px !important;
+  width: 165px !important;
+  min-width: 165px !important;
+  scroll-snap-align: start;
+  flex-shrink: 0 !important;
+}
