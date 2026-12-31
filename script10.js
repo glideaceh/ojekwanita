@@ -698,6 +698,540 @@ function getMenuUrl(menuId) {
       }, 320);
     }
 
+/* ---------------------------------------------------------
+       5B. AUTO-SCALE NOMINAL SALDO (>= 1.000.000)
+    ---------------------------------------------------------- */
+    function parseBalanceNumber(rawText) {
+      if (!rawText) return 0;
+      const cleaned = String(rawText).trim();
+      if (cleaned.includes('{saldo}')) return 0;
+
+      if (/^[•*]+$/.test(cleaned)) {
+        return cleaned.length >= 9 ? 10000000 : (cleaned.length >= 7 ? 1000000 : 0);
+      }
+
+      const beforeComma = cleaned.split(',')[0];
+      const digitsOnly = beforeComma.replace(/[^\d]/g, '');
+      if (!digitsOnly) return 0;
+
+      const parsed = Number(digitsOnly);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function syncWalletBalanceScaling() {
+      const balanceEl = document.getElementById('walletBalanceText');
+      if (!balanceEl) return;
+
+      const text = (balanceEl.textContent || '').trim();
+      const amount = parseBalanceNumber(text);
+
+      balanceEl.classList.remove('is-million', 'is-multi-million');
+      balanceEl.style.fontSize = '';
+
+      if (amount >= 100000000 || text.length >= 16) {
+        balanceEl.classList.add('is-multi-million');
+      } else if (amount >= 1000000 || text.length >= 11) {
+        balanceEl.classList.add('is-million');
+      }
+
+      const wrap = balanceEl.parentElement;
+      if (wrap && balanceEl.scrollWidth > wrap.clientWidth && wrap.clientWidth > 0) {
+        const computed = parseFloat(window.getComputedStyle(balanceEl).fontSize) || 16;
+        const ratio = wrap.clientWidth / balanceEl.scrollWidth;
+        const nextSize = Math.max(11, Math.floor(computed * ratio * 0.96));
+        balanceEl.style.fontSize = nextSize + 'px';
+      }
+    }
+
+    function initWalletBalanceObserver() {
+      const balanceEl = document.getElementById('walletBalanceText');
+      syncWalletBalanceScaling();
+      if (!balanceEl || typeof MutationObserver === 'undefined') return;
+
+      const observer = new MutationObserver(function () {
+        requestAnimationFrame(syncWalletBalanceScaling);
+      });
+      observer.observe(balanceEl, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+      window.addEventListener('resize', function () {
+        requestAnimationFrame(syncWalletBalanceScaling);
+      });
+    }
+
+    /* ---------------------------------------------------------
+       5C. POIN REAL {poin}, LEVEL, KARCIS GAS & KARCIS HARIAN
+    ---------------------------------------------------------- */
+    let lastRenderedVoucherLevel = '';
+
+    function parsePointsValue(rawText) {
+      if (!rawText) return 0;
+      const str = String(rawText).trim();
+      if (!str || str.includes('{poin}')) return 0;
+      const num = Number(str.replace(/[^\d.-]/g, ''));
+      return Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
+    }
+
+    function resolveGasLevel(points) {
+      if (points >= LEVEL_SETTINGS.Platinum.min) return LEVEL_SETTINGS.Platinum;
+      if (points >= LEVEL_SETTINGS.Gold.min) return LEVEL_SETTINGS.Gold;
+      if (points >= LEVEL_SETTINGS.Silver.min) return LEVEL_SETTINGS.Silver;
+      return LEVEL_SETTINGS.Bronze;
+    }
+
+    function syncTicketNotchBackground() {
+      const sheet = document.querySelector('.home-white-sheet');
+      const bgColor = sheet ? (window.getComputedStyle(sheet).backgroundColor || '#ffffff') : '#ffffff';
+      document.querySelectorAll('.ticket-level-card, .daily-ticket-card').forEach(el => {
+        el.style.setProperty('--ticket-bg', bgColor);
+      });
+    }
+
+    function copyVoucherCode(code, btnEl) {
+      if (!code) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.left = '-999999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+
+      if (btnEl) {
+        const orig = btnEl.dataset.origHtml || btnEl.innerHTML;
+        btnEl.dataset.origHtml = orig;
+        btnEl.classList.add('copied');
+        btnEl.innerHTML = '<i class="fa-solid fa-check"></i><span>Tersalin</span>';
+        clearTimeout(btnEl._t);
+        btnEl._t = setTimeout(() => {
+          btnEl.classList.remove('copied');
+          btnEl.innerHTML = orig;
+        }, 1800);
+      }
+
+      if (typeof showToast === 'function') {
+        showToast('Kode voucher ' + code + ' tersalin', 'success');
+      }
+    }
+
+    function scrollDailyTickets(delta) {
+      const container = document.getElementById('dailyVoucherContainer');
+      if (!container) return;
+      container.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    async function getGasVoucherExpiry(userId, levelName) {
+      if (!GAS_WEB_APP_URL) {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        return d.toISOString();
+      }
+      try {
+        const safeUserId = encodeURIComponent(userId || '{userid}');
+        const safeLevel = encodeURIComponent(levelName);
+        const res = await fetch(`${GAS_WEB_APP_URL}?userId=${safeUserId}&level=${safeLevel}`);
+        return await res.text();
+      } catch (e) {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        return d.toISOString();
+      }
+    }
+
+    async function renderLevelVoucherCard(levelKey) {
+      const container = document.getElementById('levelVoucherContainer');
+      if (!container) return;
+
+      const vConf = VOUCHER_CONFIG[levelKey] || VOUCHER_CONFIG.Bronze;
+      if (lastRenderedVoucherLevel !== levelKey || !container.innerHTML.trim()) {
+        container.innerHTML = `
+          <div class="ticket-level-card ${vConf.bgClass}">
+            <div class="ticket-level-stub">
+              <span class="ticket-stub-tag">Diskon</span>
+              <h4 class="ticket-stub-value">${vConf.discount}</h4>
+            </div>
+            <div class="ticket-level-body">
+              <div>
+                <h4 class="ticket-level-title">
+                  <i class="fa-solid fa-ticket-simple"></i>
+                  <span>Voucher Level ${levelKey}</span>
+                </h4>
+                <p class="ticket-level-desc">${vConf.info}<br><span id="gasVoucherExpiryText">Memuat masa berlaku GAS...</span></p>
+              </div>
+              <div class="ticket-level-footer">
+                <span class="ticket-code-pill"><i class="fa-solid fa-barcode"></i> ${vConf.code}</span>
+                <button type="button" class="ticket-btn-copy" onclick="copyVoucherCode('${vConf.code}', this)">
+                  <i class="fa-regular fa-copy"></i> Salin
+                </button>
+                <a href="${vConf.actionLink}" class="ticket-btn-use">
+                  <span>Gunakan</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+        lastRenderedVoucherLevel = levelKey;
+        syncTicketNotchBackground();
+      }
+
+      const expiryRaw = await getGasVoucherExpiry(JAGEL_CONFIG.userId, levelKey);
+      const expiryEl = document.getElementById('gasVoucherExpiryText');
+      if (expiryEl) {
+        const parsed = new Date(expiryRaw);
+        const formatted = Number.isNaN(parsed.getTime())
+          ? String(expiryRaw)
+          : parsed.toLocaleDateString('id-ID') + ' ' + parsed.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        expiryEl.textContent = 's/d ' + formatted;
+      }
+    }
+
+    function renderDailyVouchers() {
+      const section = document.getElementById('dailyVoucherSection');
+      const container = document.getElementById('dailyVoucherContainer');
+      if (!section || !container) return;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const activeVouchers = DAILY_VOUCHER_CONFIG.filter(v => {
+        if (!v.show) return false;
+        const exp = new Date(v.expiry);
+        exp.setHours(0, 0, 0, 0);
+        return Number.isNaN(exp.getTime()) || today <= exp;
+      });
+
+      if (!activeVouchers.length) {
+        section.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      section.style.display = 'block';
+      container.innerHTML = activeVouchers.map((v, idx) => `
+        <div class="daily-ticket-card ${v.class}" style="--idx:${idx};">
+          <div class="daily-ticket-top">
+            <span class="daily-ticket-badge"><i class="fa-solid fa-bolt"></i> ${v.usage}</span>
+            <div class="daily-ticket-name">${v.name}</div>
+            <div class="daily-ticket-disc">${v.disc}</div>
+            <div class="daily-ticket-sub">Karcis Harian</div>
+            <div class="daily-ticket-code"><i class="fa-solid fa-ticket"></i><span>${v.code}</span></div>
+          </div>
+          <div class="daily-ticket-tear"></div>
+          <div class="daily-ticket-bottom">
+            <button type="button" class="daily-copy-btn" onclick="copyVoucherCode('${v.code}', this)">
+              <i class="fa-regular fa-copy"></i><span>SALIN KODE</span>
+            </button>
+            <div class="daily-ticket-expiry">s/d ${v.expiry}</div>
+          </div>
+        </div>
+      `).join('');
+      syncTicketNotchBackground();
+    }
+
+    function syncLoyaltyCards(overridePoints) {
+      const pointsEl = document.getElementById('userPointsText');
+      const hintEl = document.getElementById('pointsHintText');
+      const cardEl = document.getElementById('loyaltyLevelCard');
+      const pillIconEl = document.getElementById('loyaltyPillIcon');
+      const levelTextEl = document.getElementById('loyaltyLevelText');
+      const iconEl = document.getElementById('loyaltyLevelIcon');
+      const fillEl = document.getElementById('loyaltyProgressFill');
+      const statusEl = document.getElementById('loyaltyStatusText');
+      const nextEl = document.getElementById('loyaltyNextText');
+      if (!pointsEl || !cardEl || !fillEl) return;
+
+      const rawText = (pointsEl.textContent || '').trim();
+      const isPlaceholder = overridePoints === undefined && rawText.includes('{poin}');
+      const points = overridePoints !== undefined
+        ? Math.max(0, Math.floor(Number(overridePoints) || 0))
+        : parsePointsValue(rawText);
+
+      if (overridePoints !== undefined || (!isPlaceholder && /^\d+$/.test(rawText.replace(/[.,\s]/g, '')))) {
+        pointsEl.textContent = points.toLocaleString('id-ID');
+      }
+
+      const tier = resolveGasLevel(points);
+      cardEl.style.setProperty('--lvl-bg-start', tier.bgStart);
+      cardEl.style.setProperty('--lvl-bg-end', tier.bgEnd);
+      cardEl.style.setProperty('--lvl-border', tier.border);
+      cardEl.style.setProperty('--lvl-text', tier.text);
+      cardEl.style.setProperty('--lvl-accent', tier.accent);
+      cardEl.style.setProperty('--lvl-pill-bg', tier.pillBg);
+      cardEl.style.setProperty('--lvl-pill-shadow', tier.pillShadow);
+      cardEl.style.setProperty('--lvl-bar', tier.bar);
+
+      if (levelTextEl) levelTextEl.textContent = tier.key;
+      if (pillIconEl) pillIconEl.className = 'fa-solid ' + tier.pillIcon;
+      if (iconEl) iconEl.className = 'fa-solid ' + tier.icon;
+
+      let percent = 100;
+      let statusMsg = 'Level tertinggi aktif';
+      if (tier.next !== null) {
+        const span = Math.max(1, tier.next - tier.min);
+        percent = Math.max(0, Math.min(100, Math.round(((points - tier.min) / span) * 100)));
+        const remaining = Math.max(0, tier.next - points);
+        statusMsg = remaining + ' pts ke ' + tier.nextName;
+        if (hintEl) hintEl.textContent = isPlaceholder ? 'Menunggu {poin} Jagel' : 'Poin Jagel real-time';
+      } else if (hintEl) {
+        hintEl.textContent = 'Tier Platinum aktif';
+      }
+
+      if (statusEl) statusEl.textContent = statusMsg;
+      if (nextEl) nextEl.textContent = percent + '%';
+      requestAnimationFrame(() => {
+        fillEl.style.width = percent + '%';
+      });
+
+      renderLevelVoucherCard(tier.key);
+    }
+
+    async function syncJagelPointsIfEnabled() {
+      if (!JAGEL_CONFIG.syncApi) return;
+      const uid = String(JAGEL_CONFIG.userId || '').trim();
+      if (!uid || uid.includes('{userid}')) return;
+
+      try {
+        const res = await fetch(`https://api.jagel.id/v1/user?type=user_id&value=${encodeURIComponent(uid)}&apikey=${encodeURIComponent(JAGEL_CONFIG.apiKey)}`);
+        const result = await res.json();
+        if (result && result.success && result.data && result.data.poin !== undefined) {
+          const pointsEl = document.getElementById('userPointsText');
+          if (pointsEl) pointsEl.textContent = String(result.data.poin);
+          syncLoyaltyCards(result.data.poin);
+        }
+      } catch (e) {}
+    }
+
+    function initLoyaltyObserver() {
+      renderDailyVouchers();
+      syncLoyaltyCards();
+      syncJagelPointsIfEnabled();
+
+      const pointsEl = document.getElementById('userPointsText');
+      if (!pointsEl || typeof MutationObserver === 'undefined') return;
+
+      const observer = new MutationObserver(() => {
+        requestAnimationFrame(() => syncLoyaltyCards());
+      });
+      observer.observe(pointsEl, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+    }
+
+    /* ---------------------------------------------------------
+       6. FUNGSI STATUS VERIFIKASI EMAIL ({verifikasi_email})
+    ---------------------------------------------------------- */
+    function initEmailVerificationCard() {
+      const card = document.getElementById('emailVerifyCard');
+      const iconWrap = document.getElementById('emailVerifyIcon');
+      const titleEl = document.getElementById('emailVerifyTitle');
+      const descEl = document.getElementById('emailVerifyDesc');
+      const btnEl = document.getElementById('emailVerifyBtn');
+      const pillEl = document.getElementById('emailVerifiedPill');
+      if (!card) return;
+
+      const rawStatus = (card.getAttribute('data-status') || '').trim().toLowerCase();
+
+      const isUnverifiedWord = rawStatus.includes('belum') || rawStatus.includes('unverified') || rawStatus.includes('not ') || rawStatus === '0' || rawStatus === 'false' || rawStatus === '{verifikasi_email}' || rawStatus === '';
+      const isVerified = !isUnverifiedWord && (
+        rawStatus === '1' ||
+        rawStatus === 'true' ||
+        rawStatus.includes('sudah') ||
+        rawStatus.includes('terverifikasi') ||
+        rawStatus.includes('verified') ||
+        rawStatus.includes('aktif') ||
+        rawStatus.includes('yes') ||
+        rawStatus.includes('ya')
+      );
+
+      if (isVerified) {
+        card.classList.remove('is-unverified');
+        card.classList.add('is-verified');
+        if (iconWrap) iconWrap.innerHTML = '<i class="fa-solid fa-shield-check"></i>';
+        if (titleEl) titleEl.textContent = 'Email sudah terverifikasi';
+        if (descEl) descEl.textContent = 'Akunmu sudah aman & terlindungi';
+        if (btnEl) btnEl.style.display = 'none';
+        if (pillEl) pillEl.style.display = 'inline-flex';
+      } else {
+        card.classList.remove('is-verified');
+        card.classList.add('is-unverified');
+        if (iconWrap) iconWrap.innerHTML = '<i class="fa-solid fa-envelope-open-text"></i>';
+        if (titleEl) titleEl.textContent = 'Email belum terverifikasi';
+        if (descEl) descEl.textContent = 'Verifikasi sekarang untuk keamanan akunmu';
+        if (btnEl) btnEl.style.display = 'inline-flex';
+        if (pillEl) pillEl.style.display = 'none';
+      }
+    }
+
+    /* ---------------------------------------------------------
+       7. FUNGSI BOTTOM SHEET POP-UP (CAR & DELIVERY)
+    ---------------------------------------------------------- */
+    function openBottomSheet(title, items) {
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetBody = document.getElementById('sheetBody');
+      const backdrop = document.getElementById('modalBackdrop');
+      const sheet = document.getElementById('bottomSheet');
+
+      if (!sheetTitle || !sheetBody || !backdrop || !sheet) return;
+
+      sheetTitle.textContent = title;
+      sheetBody.innerHTML = `
+        <div class="option-card-list">
+          ${items.map(item => `
+            <a href="${item.link}" class="option-card" onclick="closeModal()">
+              <div class="neon-icon-3d ${item.neonClass}">
+                <i class="fa-solid ${item.icon}"></i>
+              </div>
+              <div class="option-card-info">
+                <div class="option-card-title-row">
+                  <h4 class="option-card-title">${item.title}</h4>
+                  <span class="option-badge ${item.badgeClass || ''}">${item.badge}</span>
+                </div>
+                <p class="option-card-desc">${item.desc}</p>
+              </div>
+              <div class="option-card-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+              </div>
+            </a>
+          `).join('')}
+        </div>
+      `;
+
+      backdrop.classList.remove('hidden');
+      void sheet.offsetWidth;
+      backdrop.classList.add('is-open');
+      sheet.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      const sheet = document.getElementById('bottomSheet');
+      if (!backdrop || !sheet) return;
+
+      backdrop.classList.remove('is-open');
+      sheet.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    function openCarPopup() {
+      openBottomSheet('Pilih Layanan Car', CAR_OPTIONS);
+    }
+
+    function openDeliveryPopup() {
+      openBottomSheet('Pilih Armada Delivery', DELIVERY_OPTIONS);
+    }
+
+    /* ---------------------------------------------------------
+       8. RENDER MENU PROFIL (TAB AKUN)
+    ---------------------------------------------------------- */
+    function renderProfileMenu() {
+      const container = document.getElementById('profileMenuList');
+      if (!container) return;
+
+      container.innerHTML = PROFILE_MENU_ITEMS.map(item => `
+        <a href="${item.link}" class="profile-menu-card ${item.isLogout ? 'is-logout' : ''}">
+          <div class="profile-menu-icon ${item.colorClass}">
+            <i class="fa-solid ${item.icon}"></i>
+          </div>
+          <div class="profile-menu-text">
+            <h4 class="profile-menu-title">${item.title}</h4>
+            <p class="profile-menu-sub">${item.subtitle}</p>
+          </div>
+          <i class="fa-solid fa-chevron-right profile-menu-chevron"></i>
+        </a>
+      `).join('');
+    }
+
+    /* ---------------------------------------------------------
+       9. OVERRIDE CLICK TOMBOL CAR & DELIVERY DI SERVICE GRID
+    ---------------------------------------------------------- */
+    function bindCustomServicePopups() {
+      const serviceGrid = document.getElementById('serviceGrid');
+      if (!serviceGrid) return;
+
+      serviceGrid.addEventListener('click', function (e) {
+        const targetLink = e.target.closest('a, button, [data-service-id]');
+        if (!targetLink) return;
+
+        const href = (targetLink.getAttribute('href') || '').trim();
+        const dataId = (targetLink.getAttribute('data-service-id') || targetLink.getAttribute('data-id') || '').toLowerCase();
+        const text = (targetLink.textContent || '').trim().toLowerCase();
+
+        if (dataId === 'car' || href === MENU_LINKS.car || href === '#menu-car' || text === 'car') {
+          e.preventDefault();
+          e.stopPropagation();
+          openCarPopup();
+          return;
+        }
+
+        if (dataId === 'delivery' || href === MENU_LINKS.delivery || href === '#menu-delivery' || text === 'delivery') {
+          e.preventDefault();
+          e.stopPropagation();
+          openDeliveryPopup();
+        }
+      }, true);
+    }
+
+    /* ---------------------------------------------------------
+       10. NAVIGASI TAB (HOME / PROMO / AKUN) — ISOLASI SCROLL TOTAL
+    ---------------------------------------------------------- */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-view').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      const activeView = document.getElementById('view-' + tabId);
+      if (activeView) {
+        activeView.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const btnTab = btn.getAttribute('data-tab');
+        if (btnTab === tabId) {
+          btn.classList.add('is-active');
+        } else if (btnTab) {
+          btn.classList.remove('is-active');
+        }
+      });
+
+      const scrollArea = document.getElementById('mainScrollArea');
+      if (scrollArea) {
+        scrollArea.scrollTop = 0;
+        scrollArea.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+
+      if (tabId === 'promo') {
+        syncLoyaltyCards();
+        renderDailyVouchers();
+      } else if (tabId === 'akun') {
+        initEmailVerificationCard();
+      }
+    }
+
+    /* Inisialisasi saat halaman dimuat */
+    document.addEventListener('DOMContentLoaded', function () {
+      initWalletBalanceObserver();
+      initLoyaltyObserver();
+      renderProfileMenu();
+      initEmailVerificationCard();
+      bindCustomServicePopups();
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       applyLinksConfig();
       renderServiceGrid();
