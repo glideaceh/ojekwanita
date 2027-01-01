@@ -697,3 +697,18 @@ function getMenuUrl(menuId) {
         backdrop.classList.add('hidden');
       }, 320);
     }
+document.addEventListener('DOMContentLoaded', () => {
+      applyLinksConfig();
+      renderServiceGrid();
+      renderNearbyProducts(false);
+      renderLatestProducts(false);
+      initWalletBalance();
+      renderImageSwiperSlides();
+      updatePromoCarouselUI();
+      startCarouselAutoSlide();
+      updateImageSwiperUI();
+      startImageSwiperAutoSlide();
+      syncStickyHeroDarkState();
+      window.addEventListener('scroll', syncStickyHeroDarkState, { passive: true });
+      window.addEventListener('resize', updateImageSwiperUI, { passive: true });
+    });
