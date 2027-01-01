@@ -1330,3 +1330,103 @@ document.addEventListener('DOMContentLoaded', () => {
       initEmailVerificationCard();
       bindCustomServicePopups();
     });
+
+function openAdminPopup() {
+  openBottomSheet('Hubungi Admin', ADMIN_CONTACT_OPTIONS);
+}
+
+function renderProfileMenu() {
+  const container = document.getElementById('profileMenuList');
+  if (!container) return;
+  
+  const unreadCount = getUnreadMessageCount();
+  
+  container.innerHTML = PROFILE_MENU_ITEMS.map((item) => {
+    const showBadge = item.isMessage && unreadCount > 0;
+    const badgeHtml = showBadge ?
+      `<span class="msg-badge-wrap" aria-label="${unreadCount} pesan belum dibaca"><span class="msg-radar-badge">${unreadCount > 99 ? '99+' : unreadCount}</span></span>` :
+      '';
+    
+    const isAdmin = item.action === 'admin' || item.link === '#hubungiAdmin' || item.link === '#hubungi-admin';
+    const attrs = isAdmin ?
+      `href="#hubungiAdmin" data-action="admin" role="button"` :
+      `href="${item.link}"`;
+    
+    const iconClass = item.icon.startsWith('fa-brands ') ? item.icon : `fa-solid ${item.icon}`;
+    
+    return `
+      <a ${attrs} class="profile-menu-card ${item.isLogout ? 'is-logout' : ''} ${showBadge ? 'profile-menu-card--has-badge' : ''}">
+        <div class="profile-menu-icon ${item.colorClass}">
+          <i class="${iconClass}"></i>
+        </div>
+        <div class="profile-menu-text">
+          <h4 class="profile-menu-title">${item.title}</h4>
+          <p class="profile-menu-sub">${item.subtitle}</p>
+        </div>
+        ${badgeHtml}
+        <i class="fa-solid fa-chevron-right profile-menu-chevron"></i>
+      </a>
+    `;
+  }).join('');
+  
+  bindProfileMenuActions();
+}
+
+function bindProfileMenuActions() {
+  const container = document.getElementById('profileMenuList');
+  if (!container || container.dataset.profileBound === '1') return;
+  container.dataset.profileBound = '1';
+  
+  container.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-action="admin"], a[href="#hubungiAdmin"], a[href="#hubungi-admin"]');
+    if (!card) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openAdminPopup();
+  }, true);
+}
+
+/* ---------------------------------------------------------
+   DETEKSI {lokasi_terdekat} DI WIDGET JAGEL.ID
+---------------------------------------------------------- */
+function hasRealNearbyStore(container) {
+  if (!container) return false;
+  if (container.querySelector('.empty-nearby-card, .nearby-empty-card')) return false;
+  
+  const storeNodes = container.querySelectorAll(
+    '.item-nearby-row, .item-row, .product-card, .store-card, .merchant-card, .item-card, [data-product-id], [data-store-id]'
+  );
+  if (storeNodes.length > 0) return true;
+  
+  const rawText = (container.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!rawText) return false;
+  
+  const emptyMarkers = [
+    '{lokasi_terdekat}',
+    '{loakasi_terdekat}',
+    '{produk_terdekat}',
+    'belum ada produk terdekat',
+    'tidak ada toko',
+    'kosong',
+    'null',
+    'undefined'
+  ];
+  
+  return !emptyMarkers.some((marker) => rawText.includes(marker));
+}
+
+function syncNearbyEmptyState() {
+  const container = document.getElementById('nearbyProductsContainer');
+  if (!container || isRenderingNearbyEmpty) return;
+  
+  if (hasRealNearbyStore(container)) {
+    return;
+  }
+  
+  isRenderingNearbyEmpty = true;
+  renderEmptyNearbyCard(true);
+  requestAnimationFrame(() => {
+    isRenderingNearbyEmpty = false;
+  });
+}
+   
