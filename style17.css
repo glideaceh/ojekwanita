@@ -1732,19 +1732,22 @@
       flex-direction: column;
     }
 
+    /* FIX SWIPER IMAGE: rasio/ukuran asli tanpa terpotong */
     .image-swiper-media {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 8.5;
-      max-height: 185px;
+      height: auto !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
       overflow: hidden;
       background: #fdf2f8;
     }
 
     .image-swiper-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      object-fit: contain !important;
       display: block;
       transition: transform 0.75s var(--ease-smooth);
     }
@@ -2267,7 +2270,7 @@
         font-size: 15px;
       }
       .image-swiper-media {
-        max-height: 230px;
+        max-height: none !important;
       }
       .image-swiper-heading {
         font-size: 14.5px;
@@ -2753,9 +2756,13 @@
        HALAMAN PROMO: UKURAN TEKS TERKUNCI + FIX FONT AWESOME
     ========================================================== */
     #view-promo,
-    #view-promo > :not(i):not(.fa):not(.fas):not(.far):not(.fa-solid):not(.fa-regular) {
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
+    #view-promo > :not(i):not(.fa):not(.fas):not(.far):not(.fa-solid):not(.fa-regular),
+    #view-promo .promo-view-wrap,
+    #view-promo .loyalty-card,
+    #view-promo .ticket-level-card,
+    #view-promo .daily-ticket-card {
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
       box-sizing: border-box;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
@@ -2892,7 +2899,8 @@
       margin-bottom: 6px;
     }
 
-    .loyalty-label {
+    .loyalty-label,
+    .loyalty-label * {
       font-size: 11px !important;
       line-height: 1.25 !important;
       font-weight: 700 !important;
@@ -2940,7 +2948,8 @@
       min-width: 0;
     }
 
-    .loyalty-value {
+    .loyalty-value,
+    .loyalty-value * {
       font-size: 20px !important;
       line-height: 1.15 !important;
       font-weight: 800 !important;
@@ -2952,12 +2961,20 @@
       text-overflow: ellipsis;
     }
 
-    .loyalty-unit {
+    .loyalty-unit,
+    .loyalty-unit * {
       font-size: 10.5px !important;
       line-height: 1.2 !important;
       font-weight: 700 !important;
       color: #db2777;
       flex-shrink: 0;
+    }
+
+    .loyalty-level-pill,
+    .loyalty-level-pill span {
+      font-size: 10.5px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
     }
 
     .loyalty-level-pill {
@@ -2968,9 +2985,6 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 10.5px !important;
-      line-height: 1.2 !important;
-      font-weight: 800 !important;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #ffffff;
@@ -3030,7 +3044,8 @@
       transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .loyalty-progress-meta {
+    .loyalty-progress-meta,
+    .loyalty-progress-meta span {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -3042,7 +3057,8 @@
       color: var(--lvl-text, #9a3412);
     }
 
-    .loyalty-subtext {
+    .loyalty-subtext,
+    .loyalty-subtext * {
       position: relative;
       z-index: 2;
       margin: 7px 0 0 !important;
@@ -3255,6 +3271,13 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .ticket-expiry-badge,
+    .ticket-expiry-badge span {
+      font-size: 9.8px !important;
+      line-height: 1.2 !important;
+      font-weight: 700 !important;
+    }
+
     .ticket-expiry-badge {
       display: inline-flex;
       align-items: center;
@@ -3265,9 +3288,6 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      font-size: 9.8px !important;
-      line-height: 1.2 !important;
-      font-weight: 700 !important;
       color: #f8fafc;
       letter-spacing: 0.01em;
       box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
@@ -3294,6 +3314,13 @@
       }
     }
 
+    .ticket-code-pill,
+    .ticket-code-pill span {
+      font-size: 9.8px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
+    }
+
     .ticket-code-pill {
       position: relative;
       overflow: hidden;
@@ -3306,9 +3333,6 @@
       border: 1px dashed rgba(253, 224, 71, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      font-size: 9.8px !important;
-      line-height: 1.2 !important;
-      font-weight: 800 !important;
       letter-spacing: 0.05em;
       color: #fef08a;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
@@ -3346,11 +3370,15 @@
       color: #fde047 !important;
     }
 
-    .ticket-level-title {
-      margin: 0 !important;
+    .ticket-level-title,
+    .ticket-level-title span {
       font-size: 14.5px !important;
       line-height: 1.25 !important;
       font-weight: 800 !important;
+    }
+
+    .ticket-level-title {
+      margin: 0 !important;
       letter-spacing: -0.015em;
       display: flex;
       align-items: center;
@@ -3362,10 +3390,14 @@
       color: #fde047 !important;
     }
 
-    .ticket-level-desc {
-      margin: 4px 0 11px !important;
+    .ticket-level-desc,
+    .ticket-level-desc * {
       font-size: 11.2px !important;
       line-height: 1.38 !important;
+    }
+
+    .ticket-level-desc {
+      margin: 4px 0 11px !important;
       opacity: 0.94;
     }
 
@@ -3374,6 +3406,13 @@
       align-items: center;
       gap: 8px;
       width: 100%;
+    }
+
+    .ticket-btn-copy,
+    .ticket-btn-copy span {
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
     }
 
     .ticket-btn-copy {
@@ -3387,9 +3426,6 @@
       border: 1px solid rgba(255, 255, 255, 0.45);
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
-      font-size: 11px !important;
-      line-height: 1.2 !important;
-      font-weight: 800 !important;
       cursor: pointer;
       transition: transform 0.2s ease, background 0.2s ease;
     }
@@ -3415,6 +3451,13 @@
       color: #ffffff;
     }
 
+    .ticket-btn-use,
+    .ticket-btn-use span {
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
+    }
+
     .ticket-btn-use {
       flex: 1 1 0;
       display: inline-flex;
@@ -3425,9 +3468,6 @@
       border-radius: 10px;
       background: #ffffff;
       color: #0f172a;
-      font-size: 11px !important;
-      line-height: 1.2 !important;
-      font-weight: 800 !important;
       text-decoration: none;
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -3568,15 +3608,19 @@
       font-weight: 600 !important;
     }
 
+    .daily-ticket-code,
+    .daily-ticket-code span {
+      font-size: 10px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
+    }
+
     .daily-ticket-code {
       margin-top: 8px;
       padding: 4px 8px;
       border-radius: 9px;
       background: rgba(15, 23, 42, 0.28);
       border: 1px dashed rgba(255, 255, 255, 0.42);
-      font-size: 10px !important;
-      line-height: 1.2 !important;
-      font-weight: 800 !important;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -3616,6 +3660,13 @@
       z-index: 2;
     }
 
+    .daily-copy-btn,
+    .daily-copy-btn span {
+      font-size: 10.5px !important;
+      line-height: 1.2 !important;
+      font-weight: 800 !important;
+    }
+
     .daily-copy-btn {
       width: 100%;
       border: none;
@@ -3623,9 +3674,6 @@
       padding: 7.5px 9px;
       background: #ffffff;
       color: #0f172a;
-      font-size: 10.5px !important;
-      line-height: 1.2 !important;
-      font-weight: 800 !important;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -4249,3 +4297,4 @@
       margin-top: 22px;
       font-weight: 500;
     }
+```[cite: 4]
