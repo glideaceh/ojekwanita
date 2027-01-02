@@ -72,65 +72,6 @@ function renderServiceGrid() {
 /* ---------------------------------------------------------
    SAFE HELPERS (Kompatibel dengan Widget Jagel)
 ---------------------------------------------------------- */
-function normalizeNearbyContainerLayout(container) {
-  if (!container) return;
-
-  container.style.display = 'block';
-  container.style.height = 'auto';
-  container.style.minHeight = '0';
-  container.style.overflow = 'visible';
-
-  const head = container.querySelector('.item-nearby-head');
-  if (head) {
-    head.style.display = 'grid';
-    head.style.gridTemplateColumns = '1fr';
-    head.style.gap = '10px';
-    head.style.height = 'auto';
-    head.style.minHeight = '0';
-    head.style.overflow = 'visible';
-  }
-
-  const rows = Array.from(container.querySelectorAll('.item-nearby-row, .item-row'))
-    .filter((el) => !el.closest('#nearbyFallbackEmpty, #emptyNearbyCard'));
-
-  rows.forEach((row) => {
-    row.style.display = 'block';
-    row.style.width = '100%';
-    row.style.height = 'auto';
-    row.style.minHeight = '76px';
-    row.style.overflow = 'visible';
-
-    const link = row.querySelector('a');
-    if (link) {
-      link.style.display = 'flex';
-      link.style.alignItems = 'center';
-      link.style.gap = '12px';
-      link.style.minHeight = '72px';
-      link.style.height = 'auto';
-    }
-
-    const img = row.querySelector('img');
-    if (img) {
-      img.loading = 'eager';
-      img.style.width = '64px';
-      img.style.height = '64px';
-      img.style.minWidth = '64px';
-      img.style.minHeight = '64px';
-      img.style.objectFit = 'cover';
-      img.style.flexShrink = '0';
-      img.style.display = 'block';
-    }
-  });
-}
-
-function resetNearbyEmptyLayout(container) {
-  if (!container) return;
-  container.style.display = '';
-  container.style.height = '';
-  container.style.minHeight = '';
-  container.style.overflow = '';
-}
-
 function susunUlangStrukturCard(row) {
   if (typeof window.susunUlangStrukturCardImpl === 'function') {
     window.susunUlangStrukturCardImpl(row);
@@ -186,7 +127,6 @@ function renderEmptyNearbyCard(immediateMount = false) {
   const container = document.getElementById('nearbyProductsContainer');
   if (!container) return;
 
-  resetNearbyEmptyLayout(container);
   container.innerHTML = `
     <div id="emptyNearbyCard" class="empty-nearby-card ${immediateMount ? 'is-mounted' : ''}" role="status" aria-live="polite">
       <div class="empty-nearby-orb" aria-hidden="true"></div>
@@ -298,7 +238,7 @@ function renderNearbyProducts(immediateMount = false) {
     const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => `
       <div class="item-nearby-row" style="animation-delay:${idx * 0.06}s">
         <a href="${item.url || '#'}" class="item-nearby-link">
-          <img src="${item.image}" alt="${item.title}" loading="eager" class="item-nearby-image" />
+          <img src="${item.image}" alt="${item.title}" loading="lazy" class="item-nearby-image" />
           <span class="item-nearby-title">${item.title}</span>
           <span class="item-nearby-distance">${item.distance || '0.0 km'}</span>
           <span>${item.isClosed ? 'Tutup' : 'Buka'}</span>
@@ -312,7 +252,6 @@ function renderNearbyProducts(immediateMount = false) {
       container.innerHTML = `<div class="item-nearby-head">${cardsHtml}</div>`;
     }
     container.querySelectorAll('.item-nearby-row').forEach(susunUlangStrukturCard);
-    normalizeNearbyContainerLayout(container);
     toggleNearbyFallback(container, false);
     return;
   }
@@ -322,13 +261,11 @@ function renderNearbyProducts(immediateMount = false) {
 
   if (injectedRows.length > 0) {
     injectedRows.forEach(susunUlangStrukturCard);
-    normalizeNearbyContainerLayout(container);
     toggleNearbyFallback(container, false);
     return;
   }
 
   if (!isPlaceholderOrEmptyProductText(container, '{lokasi_terdekat}')) {
-    normalizeNearbyContainerLayout(container);
     toggleNearbyFallback(container, false);
     return;
   }
@@ -752,7 +689,6 @@ function syncNearbyEmptyState() {
         susunUlangStrukturCard(row);
       }
     });
-    normalizeNearbyContainerLayout(container);
     toggleNearbyFallback(container, false);
   } else if (!container.querySelector('#emptyNearbyCard')) {
     renderNearbyProducts(true);
