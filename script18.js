@@ -73,9 +73,68 @@ function renderServiceGrid() {
    SAFE HELPERS (Kompatibel dengan Widget Jagel)
 ---------------------------------------------------------- */
 function susunUlangStrukturCard(row) {
+  if (!row || row.dataset.normalized === '1') return;
+
   if (typeof window.susunUlangStrukturCardImpl === 'function') {
     window.susunUlangStrukturCardImpl(row);
   }
+
+  const link = row.querySelector('a') || row;
+  if (link.querySelector('.item-nearby-content-below')) {
+    row.dataset.normalized = '1';
+    return;
+  }
+
+  const img = link.querySelector('img');
+  const titleEl = link.querySelector('.item-nearby-title, .item-title, h3, h4, [class*="title"]');
+  const metaNodes = Array.from(link.children).filter((el) => {
+    if (el === img || el === titleEl) return false;
+    return (el.textContent || '').trim().length > 0;
+  });
+
+  const imgWrap = document.createElement('div');
+  imgWrap.className = 'item-nearby-img-wrapper';
+  if (img) {
+    img.classList.add('item-nearby-image');
+    imgWrap.appendChild(img);
+  }
+
+  const contentBelow = document.createElement('div');
+  contentBelow.className = 'item-nearby-content-below';
+
+  if (titleEl) {
+    titleEl.classList.add('item-nearby-title');
+    contentBelow.appendChild(titleEl);
+  } else {
+    const fallbackTitle = document.createElement('div');
+    fallbackTitle.className = 'item-nearby-title';
+    fallbackTitle.textContent = (link.getAttribute('title') || 'Toko Terdekat').trim();
+    contentBelow.appendChild(fallbackTitle);
+  }
+
+  const metaRow = document.createElement('div');
+  metaRow.className = 'item-nearby-meta-row';
+  metaNodes.forEach((node) => {
+    if (node.tagName === 'IMG') return;
+    const txt = (node.textContent || '').trim().toLowerCase();
+    if (txt === 'buka' || txt === 'open') {
+      node.classList.add('badge-status', 'status-buka');
+    } else if (txt === 'tutup' || txt === 'closed') {
+      node.classList.add('badge-status', 'status-tutup');
+    } else {
+      node.classList.add('meta-item');
+    }
+    metaRow.appendChild(node);
+  });
+
+  if (metaRow.childNodes.length > 0) {
+    contentBelow.appendChild(metaRow);
+  }
+
+  link.innerHTML = '';
+  if (imgWrap.childNodes.length > 0) link.appendChild(imgWrap);
+  link.appendChild(contentBelow);
+  row.dataset.normalized = '1';
 }
 
 function toggleNearbyFallback(container, show) {
@@ -685,7 +744,7 @@ function syncNearbyEmptyState() {
   isRenderingNearbyEmpty = true;
   if (hasRealNearbyStore(container)) {
     container.querySelectorAll('.item-nearby-row, .item-row').forEach((row) => {
-      if (!row.closest('#nearbyFallbackEmpty, #emptyNearbyCard') && !row.querySelector('.item-nearby-content-below')) {
+      if (!row.closest('#nearbyFallbackEmpty, #emptyNearbyCard') && row.dataset.normalized !== '1') {
         susunUlangStrukturCard(row);
       }
     });
