@@ -103,20 +103,78 @@ function hitungWaktuTempuh(distanceStr) {
   return `${waktuMin}-${waktuMax} min`;
 }
 
+function normalizeClosedFlag(rawVal) {
+  if (typeof rawVal === 'boolean') return rawVal;
+  if (typeof rawVal === 'number') return rawVal === 0;
+  const v = String(rawVal ?? '').trim().toLowerCase();
+  if (!v) return null;
+  if (['true', '1', 'closed', 'tutup', 'off', 'offline', 'inactive', 'nonaktif', 'tutup sementara'].includes(v)) {
+    return true;
+  }
+  if (['false', '0', 'open', 'buka', 'on', 'online', 'active', 'aktif'].includes(v)) {
+    return false;
+  }
+  if (/\b(tutup|closed|luar operasional)\b/.test(v)) return true;
+  if (/\b(buka|open)\b/.test(v)) return false;
+  return null;
+}
+
+function getItemClosedFromData(item) {
+  if (!item || typeof item !== 'object') return false;
+  const candidates = [
+    item.isClosed,
+    item.is_closed,
+    item.closed,
+    item.storeStatus,
+    item.store_status,
+    item.status,
+    item.operational_status,
+    item.jam_status
+  ];
+  for (const c of candidates) {
+    const parsed = normalizeClosedFlag(c);
+    if (parsed !== null) return parsed;
+  }
+  if (typeof item.isOpen === 'boolean') return !item.isOpen;
+  if (typeof item.is_open === 'boolean') return !item.is_open;
+  return false;
+}
+
 function detectNearbyClosedState(row, explicitClosed) {
-  if (typeof explicitClosed === 'boolean') return explicitClosed;
-  const dataStatus = String(row?.dataset?.status || row?.getAttribute?.('data-status') || '').toLowerCase();
-  if (dataStatus === 'closed' || dataStatus === 'tutup') return true;
-  if (dataStatus === 'open' || dataStatus === 'buka') return false;
-  
-  const rawText = ((row?.innerText || row?.textContent || '') + ' ' + (row?.className || '')).toLowerCase();
-  return (
-    rawText.includes('tutup') ||
-    rawText.includes('closed') ||
-    rawText.includes('close') ||
-    rawText.includes('luar operasional') ||
-    rawText.includes('status-tutup')
-  );
+  const explicitParsed = normalizeClosedFlag(explicitClosed);
+  if (explicitParsed !== null) return explicitParsed;
+
+  if (row) {
+    const attrCandidates = [
+      row.dataset?.storeStatus,
+      row.dataset?.status,
+      row.dataset?.closed,
+      row.getAttribute?.('data-store-status'),
+      row.getAttribute?.('data-status'),
+      row.getAttribute?.('data-closed')
+    ];
+    for (const c of attrCandidates) {
+      const parsed = normalizeClosedFlag(c);
+      if (parsed !== null) return parsed;
+    }
+
+    if (row.querySelector?.('.status-tutup, .closed-badge-image, .img-tutup-mode')) {
+      return true;
+    }
+
+    const statusNode = row.querySelector?.('.badge-status, .status-badge, [class*="status"]');
+    const statusParsed = normalizeClosedFlag(statusNode?.textContent);
+    if (statusParsed !== null) return statusParsed;
+
+    const fullText = String(row.innerText || row.textContent || '').toLowerCase();
+    if (/\b(tutup|closed|di luar operasional)\b/.test(fullText)) return true;
+  }
+
+  return false;
+}
+
+function isNearbyRowClosed(row, explicitClosed) {
+  return detectNearbyClosedState(row, explicitClosed);
 }
 
 function extractNearbyDistanceText(row, fallbackDist) {
@@ -135,7 +193,7 @@ function buildNearbyMetaRowHtml(isClosed, distanceText, waktuTempuh) {
   const statusClass = isClosed ? 'status-tutup' : 'status-buka';
   const statusIcon = isClosed ? 'fa-door-closed' : 'fa-store';
   const statusLabel = isClosed ? 'Tutup' : 'Buka';
-  
+
   return `
     <span class="badge-status ${statusClass} is-animated">
       <i class="fas ${statusIcon}" aria-hidden="true"></i>
@@ -154,16 +212,16 @@ function buildNearbyMetaRowHtml(isClosed, distanceText, waktuTempuh) {
 
 function susunUlangStrukturCard(row, options = {}) {
   if (!row) return;
-  
+
   if (typeof window.susunUlangStrukturCardImpl === 'function') {
     window.susunUlangStrukturCardImpl(row);
   }
-  
+
   const link = row.querySelector('a.item-nearby-link, a') || row;
   if (link.tagName === 'A') {
     link.classList.add('item-nearby-link');
   }
-  
+
   const isClosed = detectNearbyClosedState(row, options.isClosed);
   const titleEl = row.querySelector('.item-nearby-title, .item-title, h3, h4, [class*="title"]');
   const titleText = (
@@ -172,23 +230,26 @@ function susunUlangStrukturCard(row, options = {}) {
     link.getAttribute('title') ||
     'Toko Pilihan'
   ).replace(/\s+/g, ' ').trim();
-  
+
   const subtitleText = (options.subtitle || 'Toko Sekitaran anda').trim();
   const distanceText = extractNearbyDistanceText(row, options.distance || '0.0 km');
   const waktuTempuh = hitungWaktuTempuh(distanceText);
-  
+
   row.classList.toggle('is-store-closed', isClosed);
   row.classList.toggle('is-store-open', !isClosed);
-  
+  row.dataset.closed = String(isClosed);
+  row.dataset.storeStatus = isClosed ? 'closed' : 'open';
+  row.dataset.status = isClosed ? 'tutup' : 'buka';
+
   const existingImg = link.querySelector('img.item-nearby-image, img');
   const imgSrc = options.image || existingImg?.getAttribute('src') || NEARBY_IMAGE_FALLBACK;
-  
+
   const imgWrapper = document.createElement('div');
   imgWrapper.className = 'item-nearby-img-wrapper';
   if (isClosed) {
     imgWrapper.classList.add('img-tutup-mode');
   }
-  
+
   const imgEl = existingImg || document.createElement('img');
   imgEl.className = 'item-nearby-image';
   imgEl.alt = titleText;
@@ -198,42 +259,146 @@ function susunUlangStrukturCard(row, options = {}) {
   }
   bindNearbyImageFallback(imgEl);
   imgWrapper.appendChild(imgEl);
-  
-  // Hapus label lama jika ada, lalu pasang ulang saat tutup agar tidak duplikat
+
   imgWrapper.querySelectorAll('.closed-badge-image').forEach((el) => el.remove());
   if (isClosed) {
     const floatingLabel = document.createElement('div');
     floatingLabel.className = 'closed-badge-image';
-    floatingLabel.innerHTML = `<i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span>`;
+    floatingLabel.innerHTML = '<i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span>';
     imgWrapper.appendChild(floatingLabel);
   }
-  
+
   const rightContent = document.createElement('div');
   rightContent.className = 'item-nearby-content-right';
-  
+
+  const titleRow = document.createElement('div');
+  titleRow.className = 'item-nearby-title-row';
+
   const titleDiv = document.createElement('div');
   titleDiv.className = 'item-nearby-title';
   titleDiv.textContent = titleText;
-  
+
+  const statusBadge = document.createElement('span');
+  statusBadge.className = `badge-status ${isClosed ? 'status-tutup' : 'status-buka'} is-animated`;
+  statusBadge.innerHTML = isClosed
+    ? '<i class="fas fa-door-closed" aria-hidden="true"></i><span>Tutup</span>'
+    : '<i class="fas fa-store" aria-hidden="true"></i><span>Buka</span>';
+
+  titleRow.appendChild(titleDiv);
+  titleRow.appendChild(statusBadge);
+
   const subtitleDiv = document.createElement('div');
   subtitleDiv.className = 'item-nearby-subtitle';
   subtitleDiv.textContent = subtitleText;
-  
+
   const metaRow = document.createElement('div');
   metaRow.className = 'item-nearby-meta-row';
-  metaRow.innerHTML = buildNearbyMetaRowHtml(isClosed, distanceText, waktuTempuh);
-  
-  rightContent.appendChild(titleDiv);
+  metaRow.innerHTML = `
+    <div class="meta-item meta-distance">
+      <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+      <span>${distanceText}</span>
+    </div>
+    <div class="meta-item meta-eta">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <span>${waktuTempuh}</span>
+    </div>
+  `;
+
+  rightContent.appendChild(titleRow);
   rightContent.appendChild(subtitleDiv);
   rightContent.appendChild(metaRow);
-  
+
   link.innerHTML = '';
   link.appendChild(imgWrapper);
   link.appendChild(rightContent);
-  
+
   row.dataset.normalized = '1';
-  row.dataset.storeStatus = isClosed ? 'closed' : 'open';
   requestAnimationFrame(() => row.classList.add('is-card-ready'));
+}
+
+function syncNearbyCardHeaderAndStatus(row, options = {}) {
+  if (!row) return;
+
+  const isClosed = detectNearbyClosedState(row, options.isClosed);
+  row.classList.toggle('is-store-closed', isClosed);
+  row.classList.toggle('is-store-open', !isClosed);
+  row.dataset.closed = String(isClosed);
+  row.dataset.storeStatus = isClosed ? 'closed' : 'open';
+  row.dataset.status = isClosed ? 'tutup' : 'buka';
+
+  const link = row.querySelector('a.item-nearby-link, a') || row;
+  const imgWrapper =
+    link.querySelector('.item-nearby-img-wrapper') ||
+    (() => {
+      const img = link.querySelector('img.item-nearby-image, img');
+      if (!img) return null;
+      const wrap = document.createElement('div');
+      wrap.className = 'item-nearby-img-wrapper';
+      img.parentNode.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      return wrap;
+    })();
+
+  if (imgWrapper) {
+    imgWrapper.classList.toggle('img-tutup-mode', isClosed);
+    imgWrapper.querySelectorAll('.closed-badge-image').forEach((el) => el.remove());
+
+    if (isClosed) {
+      const badge = document.createElement('div');
+      badge.className = 'closed-badge-image';
+      badge.innerHTML = '<i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span>';
+      imgWrapper.appendChild(badge);
+    }
+  }
+
+  const contentBelow =
+    link.querySelector('.item-nearby-content-below') ||
+    link.querySelector('.item-nearby-content-right') ||
+    link;
+
+  const titleEl = contentBelow.querySelector('.item-nearby-title, .item-title');
+  const metaRow = contentBelow.querySelector('.item-nearby-meta-row');
+
+  const allBadges = Array.from(row.querySelectorAll('.badge-status'));
+  let statusBadge = allBadges[0] || null;
+
+  if (!statusBadge) {
+    statusBadge = document.createElement('span');
+    statusBadge.className = 'badge-status is-animated';
+  }
+
+  // Hapus badge duplikat saja, jangan hapus badge utama
+  allBadges.slice(1).forEach((el) => el.remove());
+
+  statusBadge.classList.remove('status-buka', 'status-tutup');
+  statusBadge.classList.add(isClosed ? 'status-tutup' : 'status-buka');
+  statusBadge.innerHTML = isClosed
+    ? '<i class="fas fa-door-closed" aria-hidden="true"></i><span>Tutup</span>'
+    : '<i class="fas fa-store" aria-hidden="true"></i><span>Buka</span>';
+
+  if (titleEl) {
+    let titleRow = contentBelow.querySelector('.item-nearby-title-row');
+    if (!titleRow) {
+      titleRow = document.createElement('div');
+      titleRow.className = 'item-nearby-title-row';
+      titleEl.parentNode.insertBefore(titleRow, titleEl);
+      titleRow.appendChild(titleEl);
+    }
+    if (statusBadge.parentElement !== titleRow) {
+      titleRow.appendChild(statusBadge);
+    }
+  } else if (metaRow && statusBadge.parentElement !== metaRow) {
+    metaRow.prepend(statusBadge);
+  }
+}
+
+function applyNearbyClosedSync(container = document.getElementById('nearbyProductsContainer')) {
+  if (!container) return;
+  container.querySelectorAll('.item-nearby-row, .item-row').forEach((row) => {
+    if (!row.closest('#nearbyFallbackEmpty, #emptyNearbyCard')) {
+      syncNearbyCardHeaderAndStatus(row);
+    }
+  });
 }
 
 function toggleNearbyFallback(container, show) {
@@ -278,9 +443,6 @@ function isPlaceholderOrEmptyProductText(container, placeholderToken) {
   return emptyMarkers.some((marker) => text === marker || text.includes(marker));
 }
 
-/**
- * Card Kosong Produk Terdekat (Desain Horizontal Radar)
- */
 function renderEmptyNearbyCard(immediateMount = false) {
   const container = document.getElementById('nearbyProductsContainer');
   if (!container) return;
@@ -318,9 +480,6 @@ function renderEmptyNearbyCard(immediateMount = false) {
   }
 }
 
-/**
- * Card Kosong Produk Terbaru (Ilustrasi Orang + Tas Belanja + Desain Modern)
- */
 function renderEmptyLatestCard(immediateMount = false) {
   const container = document.getElementById('latestProductsContainer');
   if (!container) return;
@@ -386,23 +545,36 @@ function renderNearbyProducts(immediateMount = false) {
   if (Array.isArray(NEARBY_PRODUCTS) && NEARBY_PRODUCTS.length > 0) {
     const target = container.querySelector('#produk-tambahan-api') || container;
     const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => {
-      const closed = Boolean(item.isClosed);
+      const closed = getItemClosedFromData(item);
       const distText = extractNearbyDistanceText(null, item.distance || '0.0 km');
       const etaText = hitungWaktuTempuh(distText);
       const imgSrc = item.image && String(item.image).trim() ? item.image : NEARBY_IMAGE_FALLBACK;
 
       return `
-        <div class="item-nearby-row ${closed ? 'is-store-closed' : 'is-store-open'}" style="--card-delay:${Math.min(idx, 8) * 55}ms">
+        <div class="item-nearby-row ${closed ? 'is-store-closed' : 'is-store-open'}" data-closed="${closed}" data-store-status="${closed ? 'closed' : 'open'}" style="--card-delay:${Math.min(idx, 8) * 55}ms">
           <a href="${item.url || '#'}" class="item-nearby-link">
             <div class="item-nearby-img-wrapper ${closed ? 'img-tutup-mode' : ''}">
               <img src="${imgSrc}" alt="${item.title || 'Toko Pilihan'}" loading="lazy" class="item-nearby-image" />
               ${closed ? '<div class="closed-badge-image"><i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span></div>' : ''}
             </div>
             <div class="item-nearby-content-right">
-              <div class="item-nearby-title">${item.title || 'Toko Pilihan'}</div>
+              <div class="item-nearby-title-row">
+                <div class="item-nearby-title">${item.title || 'Toko Pilihan'}</div>
+                <span class="badge-status ${closed ? 'status-tutup' : 'status-buka'} is-animated">
+                  <i class="fas ${closed ? 'fa-door-closed' : 'fa-store'}" aria-hidden="true"></i>
+                  <span>${closed ? 'Tutup' : 'Buka'}</span>
+                </span>
+              </div>
               <div class="item-nearby-subtitle">${item.subtitle || 'Toko Sekitaran anda'}</div>
               <div class="item-nearby-meta-row">
-                ${buildNearbyMetaRowHtml(closed, distText, etaText)}
+                <div class="meta-item meta-distance">
+                  <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                  <span>${distText}</span>
+                </div>
+                <div class="meta-item meta-eta">
+                  <i class="far fa-clock" aria-hidden="true"></i>
+                  <span>${etaText}</span>
+                </div>
               </div>
             </div>
           </a>
@@ -418,12 +590,13 @@ function renderNearbyProducts(immediateMount = false) {
 
     container.querySelectorAll('.item-nearby-row').forEach((row, idx) => {
       const item = NEARBY_PRODUCTS[idx] || {};
+      const closed = getItemClosedFromData(item);
       susunUlangStrukturCard(row, {
         title: item.title,
         subtitle: item.subtitle,
         distance: item.distance,
         image: item.image,
-        isClosed: Boolean(item.isClosed)
+        isClosed: closed
       });
     });
     toggleNearbyFallback(container, false);
@@ -443,6 +616,7 @@ function renderNearbyProducts(immediateMount = false) {
   }
 
   if (!isPlaceholderOrEmptyProductText(container, '{lokasi_terdekat}')) {
+    applyNearbyClosedSync(container);
     toggleNearbyFallback(container, false);
     return;
   }
@@ -463,6 +637,7 @@ function refreshNearbyProducts() {
 
   refreshTimers.nearby = setTimeout(() => {
     renderNearbyProducts(true);
+    applyNearbyClosedSync();
     const nextBtn = document.getElementById('refreshNearbyBtn');
     if (nextBtn) {
       nextBtn.disabled = false;
@@ -868,6 +1043,7 @@ function syncNearbyEmptyState() {
           susunUlangStrukturCard(row);
         } else {
           row.querySelectorAll('img').forEach(bindNearbyImageFallback);
+          syncNearbyCardHeaderAndStatus(row);
         }
       }
     });
@@ -894,6 +1070,7 @@ function syncLatestEmptyState() {
 function initNearbyEmptyStateObserver() {
   syncNearbyEmptyState();
   syncLatestEmptyState();
+  applyNearbyClosedSync();
 
   if (typeof MutationObserver === 'undefined') return;
 
@@ -903,7 +1080,10 @@ function initNearbyEmptyStateObserver() {
     const observer = new MutationObserver(() => {
       if (isRenderingNearbyEmpty) return;
       clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(syncNearbyEmptyState, 80);
+      debounceTimer = setTimeout(() => {
+        syncNearbyEmptyState();
+        applyNearbyClosedSync(nearbyContainer);
+      }, 80);
     });
     observer.observe(nearbyContainer, { childList: true, characterData: true, subtree: true });
   }
@@ -1482,6 +1662,7 @@ function switchTab(tabId) {
   if (tabId === 'home') {
     syncNearbyEmptyState();
     syncLatestEmptyState();
+    applyNearbyClosedSync();
   } else if (tabId === 'promo') {
     syncLoyaltyCards(undefined, true);
     renderDailyVouchers();
@@ -1507,118 +1688,10 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', updateImageSwiperUI, { passive: true });
 
   initNearbyEmptyStateObserver();
+  applyNearbyClosedSync();
   initWalletBalanceObserver();
   initLoyaltyObserver();
   renderProfileMenu();
   initEmailVerificationCard();
   bindCustomServicePopups();
 });
-
-function isNearbyRowClosed(row, explicitClosed) {
-  if (typeof explicitClosed === 'boolean') return explicitClosed;
-  
-  const attrStatus = String(
-    row?.dataset?.storeStatus ||
-    row?.dataset?.status ||
-    row?.getAttribute?.('data-status') ||
-    row?.getAttribute?.('data-closed') ||
-    ''
-  ).toLowerCase().trim();
-  
-  if (attrStatus === 'true' || attrStatus === 'closed' || attrStatus === 'tutup') return true;
-  if (attrStatus === 'false' || attrStatus === 'open' || attrStatus === 'buka') return false;
-  
-  const statusNode = row?.querySelector?.('.badge-status, .status-badge, [class*="status"]');
-  const statusText = String(statusNode?.textContent || '').toLowerCase();
-  if (statusText.includes('tutup') || statusText.includes('closed') || statusText.includes('luar operasional')) {
-    return true;
-  }
-  if (statusNode?.classList?.contains('status-tutup')) return true;
-  
-  const fullText = String(row?.innerText || row?.textContent || '').toLowerCase();
-  return /\b(tutup|closed|di luar operasional)\b/.test(fullText);
-}
-
-function syncNearbyCardHeaderAndStatus(row, options = {}) {
-  if (!row) return;
-  
-  const isClosed = isNearbyRowClosed(row, options.isClosed);
-  row.classList.toggle('is-store-closed', isClosed);
-  row.classList.toggle('is-store-open', !isClosed);
-  row.dataset.closed = String(isClosed);
-  row.dataset.storeStatus = isClosed ? 'closed' : 'open';
-  
-  const link = row.querySelector('a.item-nearby-link, a') || row;
-  const imgWrapper =
-    link.querySelector('.item-nearby-img-wrapper') ||
-    (() => {
-      const img = link.querySelector('img.item-nearby-image, img');
-      if (!img) return null;
-      const wrap = document.createElement('div');
-      wrap.className = 'item-nearby-img-wrapper';
-      img.parentNode.insertBefore(wrap, img);
-      wrap.appendChild(img);
-      return wrap;
-    })();
-  
-  if (imgWrapper) {
-    imgWrapper.classList.toggle('img-tutup-mode', isClosed);
-    imgWrapper.querySelectorAll('.closed-badge-image').forEach((el) => el.remove());
-    
-    if (isClosed) {
-      const badge = document.createElement('div');
-      badge.className = 'closed-badge-image';
-      badge.innerHTML = '<i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span>';
-      imgWrapper.appendChild(badge);
-    }
-  }
-  
-  const contentBelow =
-    link.querySelector('.item-nearby-content-below') ||
-    link.querySelector('.item-nearby-content-right') ||
-    link;
-  
-  const titleEl = contentBelow.querySelector('.item-nearby-title, .item-title');
-  const metaRow = contentBelow.querySelector('.item-nearby-meta-row');
-  
-  let statusBadge =
-    contentBelow.querySelector('.badge-status') ||
-    row.querySelector('.badge-status');
-  
-  if (!statusBadge && metaRow) {
-    statusBadge = document.createElement('span');
-    statusBadge.className = 'badge-status is-animated';
-  }
-  
-  if (statusBadge) {
-    statusBadge.classList.remove('status-buka', 'status-tutup');
-    statusBadge.classList.add(isClosed ? 'status-tutup' : 'status-buka');
-    statusBadge.innerHTML = isClosed ?
-      '<i class="fas fa-door-closed" aria-hidden="true"></i><span>Tutup</span>' :
-      '<i class="fas fa-store" aria-hidden="true"></i><span>Buka</span>';
-    
-    if (titleEl) {
-      let titleRow = contentBelow.querySelector('.item-nearby-title-row');
-      if (!titleRow) {
-        titleRow = document.createElement('div');
-        titleRow.className = 'item-nearby-title-row';
-        titleEl.parentNode.insertBefore(titleRow, titleEl);
-        titleRow.appendChild(titleEl);
-      }
-      if (statusBadge.parentElement !== titleRow) {
-        titleRow.appendChild(statusBadge);
-      }
-    }
-  }
-  
-  if (metaRow) {
-    metaRow.querySelectorAll('.badge-status').forEach((el) => el.remove());
-  }
-}
-
-function applyNearbyClosedSync(container = document.getElementById('nearbyProductsContainer')) {
-  if (!container) return;
-  container.querySelectorAll('.item-nearby-row, .item-row').forEach((row) => {
-    syncNearbyCardHeaderAndStatus(row);
-  });
-}
