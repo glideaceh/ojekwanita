@@ -72,7 +72,7 @@ function renderServiceGrid() {
 /* ---------------------------------------------------------
    SAFE HELPERS (Kompatibel dengan Widget Jagel)
 ---------------------------------------------------------- */
-const NEARBY_IMAGE_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe6f2'/%3E%3Cstop offset='100%25' stop-color='%23ffd0e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='200' fill='url(%23g)'/%3E%3Ccircle cx='160' cy='84' r='30' fill='%23ff1f8a' fill-opacity='0.16'/%3E%3Cpath d='M145 96v-20l15-10 15 10v20h-10v-11h-10v11z' fill='%23d60b6f'/%3E%3Ctext x='160' y='136' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='600' fill='%23991b57'%3EFoto Toko Belum Tersedia%3C/text%3E%3C/svg%3E";
+const NEARBY_IMAGE_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f1f5f9'/%3E%3Cstop offset='100%25' stop-color='%23e2e8f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='240' fill='url(%23g)'/%3E%3Ccircle cx='160' cy='96' r='34' fill='%2300aa5b' fill-opacity='0.14'/%3E%3Cpath d='M143 111V88l17-12 17 12v23h-12V97h-10v14z' fill='%2300aa5b'/%3E%3Ctext x='160' y='156' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='700' fill='%23475569'%3EFoto Toko Belum Ada%3C/text%3E%3C/svg%3E";
 
 function bindNearbyImageFallback(imgEl) {
   if (!imgEl || imgEl.dataset.fallbackBound === '1') return;
@@ -95,108 +95,139 @@ function bindNearbyImageFallback(imgEl) {
   }
 }
 
-function createDistanceBadge(rawText) {
-  const cleanText = String(rawText || '0.0 km').trim() || '0.0 km';
-  const wrap = document.createElement('span');
-  wrap.className = 'item-nearby-distance meta-item';
-  wrap.innerHTML = `<i class="fa-solid fa-location-dot" aria-hidden="true"></i><span></span>`;
-  wrap.querySelector('span').textContent = cleanText;
-  return wrap;
+function hitungWaktuTempuh(distanceStr) {
+  const km = parseFloat(String(distanceStr || '').replace(/[^\d.]/g, ''));
+  if (isNaN(km)) return '15-25 min';
+  const waktuMin = Math.round(km * 3) + 10;
+  const waktuMax = Math.round(km * 4) + 15;
+  return `${waktuMin}-${waktuMax} min`;
 }
 
-function createStatusBadge(rawText, explicitClosed) {
-  const normalized = String(rawText || '').trim().toLowerCase();
-  const isClosed = typeof explicitClosed === 'boolean'
-    ? explicitClosed
-    : (normalized.includes('tutup') || normalized.includes('close') || normalized.includes('closed'));
-
-  const badge = document.createElement('span');
-  badge.className = `badge-status ${isClosed ? 'status-tutup' : 'status-buka'}`;
-  badge.innerHTML = `<i class="fa-solid ${isClosed ? 'fa-door-closed' : 'fa-store'}" aria-hidden="true"></i><span>${isClosed ? 'Tutup' : 'Buka'}</span>`;
-  return badge;
+function detectNearbyClosedState(row, explicitClosed) {
+  if (typeof explicitClosed === 'boolean') return explicitClosed;
+  const rawText = ((row?.innerText || row?.textContent || '') + ' ' + (row?.className || '')).toLowerCase();
+  return (
+    rawText.includes('tutup') ||
+    rawText.includes('closed') ||
+    rawText.includes('close') ||
+    rawText.includes('luar operasional') ||
+    rawText.includes('status-tutup')
+  );
 }
 
-function susunUlangStrukturCard(row) {
+function extractNearbyDistanceText(row, fallbackDist) {
+  const distEl = row?.querySelector?.('.item-nearby-distance, .meta-item[data-distance]');
+  const sourceText = distEl ? distEl.textContent : (fallbackDist || '0.0 km');
+  const cleaned = String(sourceText || '')
+    .replace(/[^\d.,\s-]|(km|m)\b/gi, (match) => (/^(km|m)$/i.test(match) ? match : ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!cleaned) return fallbackDist || '0.0 km';
+  return /\b(km|m)\b/i.test(cleaned) ? cleaned : `${cleaned} km`;
+}
+
+function buildNearbyMetaRowHtml(isClosed, distanceText, waktuTempuh) {
+  const statusClass = isClosed ? 'status-tutup' : 'status-buka';
+  const statusIcon = isClosed ? 'fa-door-closed' : 'fa-store';
+  const statusLabel = isClosed ? 'Tutup' : 'Buka';
+
+  return `
+    <span class="badge-status ${statusClass} is-animated">
+      <i class="fas ${statusIcon}" aria-hidden="true"></i>
+      <span>${statusLabel}</span>
+    </span>
+    <div class="meta-item meta-distance">
+      <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+      <span>${distanceText}</span>
+    </div>
+    <div class="meta-item meta-eta">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <span>${waktuTempuh}</span>
+    </div>
+  `;
+}
+
+function susunUlangStrukturCard(row, options = {}) {
   if (!row) return;
 
   if (typeof window.susunUlangStrukturCardImpl === 'function') {
     window.susunUlangStrukturCardImpl(row);
   }
 
-  const link = row.querySelector('a') || row;
-
-  if (row.dataset.normalized === '1' && link.querySelector('.item-nearby-content-below')) {
-    link.querySelectorAll('img').forEach(bindNearbyImageFallback);
-    return;
+  const link = row.querySelector('a.item-nearby-link, a') || row;
+  if (link.tagName === 'A') {
+    link.classList.add('item-nearby-link');
   }
 
-  const img = link.querySelector('img');
-  const titleEl = link.querySelector('.item-nearby-title, .item-title, h3, h4, [class*="title"]');
-  const metaNodes = Array.from(link.children).filter((el) => {
-    if (el === img || el === titleEl) return false;
-    return (el.textContent || '').trim().length > 0;
-  });
+  const isClosed = detectNearbyClosedState(row, options.isClosed);
+  const titleEl = row.querySelector('.item-nearby-title, .item-title, h3, h4, [class*="title"]');
+  const titleText = (
+    options.title ||
+    titleEl?.textContent ||
+    link.getAttribute('title') ||
+    'Toko Pilihan'
+  ).replace(/\s+/g, ' ').trim();
 
-  const imgWrap = document.createElement('div');
-  imgWrap.className = 'item-nearby-img-wrapper';
-  if (img) {
-    img.classList.add('item-nearby-image');
-    bindNearbyImageFallback(img);
-    imgWrap.appendChild(img);
-  } else {
-    const fallbackImg = document.createElement('img');
-    fallbackImg.className = 'item-nearby-image';
-    fallbackImg.alt = (titleEl?.textContent || 'Toko Terdekat').trim();
-    bindNearbyImageFallback(fallbackImg);
-    imgWrap.appendChild(fallbackImg);
+  const subtitleText = (options.subtitle || 'Toko Sekitaran anda').trim();
+  const distanceText = extractNearbyDistanceText(row, options.distance || '0.0 km');
+  const waktuTempuh = hitungWaktuTempuh(distanceText);
+
+  row.classList.toggle('is-store-closed', isClosed);
+  row.classList.toggle('is-store-open', !isClosed);
+
+  const existingImg = link.querySelector('img.item-nearby-image, img');
+  const imgSrc = options.image || existingImg?.getAttribute('src') || NEARBY_IMAGE_FALLBACK;
+
+  const imgWrapper = document.createElement('div');
+  imgWrapper.className = 'item-nearby-img-wrapper';
+  if (isClosed) {
+    imgWrapper.classList.add('img-tutup-mode');
   }
 
-  const contentBelow = document.createElement('div');
-  contentBelow.className = 'item-nearby-content-below';
-
-  if (titleEl) {
-    titleEl.classList.add('item-nearby-title');
-    contentBelow.appendChild(titleEl);
-  } else {
-    const fallbackTitle = document.createElement('div');
-    fallbackTitle.className = 'item-nearby-title';
-    fallbackTitle.textContent = (link.getAttribute('title') || 'Toko Terdekat').trim();
-    contentBelow.appendChild(fallbackTitle);
+  const imgEl = existingImg || document.createElement('img');
+  imgEl.className = 'item-nearby-image';
+  imgEl.alt = titleText;
+  imgEl.loading = 'lazy';
+  if (!existingImg || options.image) {
+    imgEl.src = imgSrc;
   }
+  bindNearbyImageFallback(imgEl);
+  imgWrapper.appendChild(imgEl);
+
+  if (isClosed) {
+    const floatingLabel = document.createElement('div');
+    floatingLabel.className = 'closed-badge-image';
+    floatingLabel.innerHTML = `<i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span>`;
+    imgWrapper.appendChild(floatingLabel);
+  }
+
+  const rightContent = document.createElement('div');
+  rightContent.className = 'item-nearby-content-right';
+
+  const titleDiv = document.createElement('div');
+  titleDiv.className = 'item-nearby-title';
+  titleDiv.textContent = titleText;
+
+  const subtitleDiv = document.createElement('div');
+  subtitleDiv.className = 'item-nearby-subtitle';
+  subtitleDiv.textContent = subtitleText;
 
   const metaRow = document.createElement('div');
   metaRow.className = 'item-nearby-meta-row';
+  metaRow.innerHTML = buildNearbyMetaRowHtml(isClosed, distanceText, waktuTempuh);
 
-  let distanceNode = null;
-  let statusNode = null;
-
-  metaNodes.forEach((node) => {
-    if (node.tagName === 'IMG') return;
-    const rawTxt = (node.textContent || '').replace(/\s+/g, ' ').trim();
-    const lower = rawTxt.toLowerCase();
-
-    if (lower === 'buka' || lower === 'open' || lower === 'tutup' || lower === 'closed' || lower.includes('tutup')) {
-      statusNode = createStatusBadge(rawTxt);
-    } else if (/\bkm\b|\bm\b/i.test(lower) || node.classList.contains('item-nearby-distance')) {
-      const cleanedDist = rawTxt.replace(/^[^\d]+/, '').trim() || rawTxt;
-      distanceNode = createDistanceBadge(cleanedDist);
-    } else {
-      node.classList.add('meta-item');
-      metaRow.appendChild(node);
-    }
-  });
-
-  if (distanceNode) metaRow.prepend(distanceNode);
-  if (statusNode) metaRow.appendChild(statusNode);
-
-  if (metaRow.childNodes.length > 0) {
-    contentBelow.appendChild(metaRow);
-  }
+  rightContent.appendChild(titleDiv);
+  rightContent.appendChild(subtitleDiv);
+  rightContent.appendChild(metaRow);
 
   link.innerHTML = '';
-  link.appendChild(imgWrap);
-  link.appendChild(contentBelow);
+  link.appendChild(imgWrapper);
+  link.appendChild(rightContent);
+
   row.dataset.normalized = '1';
+  row.dataset.storeStatus = isClosed ? 'closed' : 'open';
+  requestAnimationFrame(() => row.classList.add('is-card-ready'));
 }
 
 function toggleNearbyFallback(container, show) {
@@ -342,14 +373,6 @@ function renderEmptyLatestCard(immediateMount = false) {
   }
 }
 
-function hitungWaktuTempuh(distanceStr) {
-  const km = parseFloat(String(distanceStr || '').replace(/[^\d.]/g, ''));
-  if (isNaN(km)) return '15-25 min';
-  const waktuMin = Math.round(km * 3) + 10;
-  const waktuMax = Math.round(km * 4) + 15;
-  return `${waktuMin}-${waktuMax} min`;
-}
-
 function renderNearbyProducts(immediateMount = false) {
   const container = document.getElementById('nearbyProductsContainer');
   if (!container) return;
@@ -358,18 +381,24 @@ function renderNearbyProducts(immediateMount = false) {
     const target = container.querySelector('#produk-tambahan-api') || container;
     const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => {
       const closed = Boolean(item.isClosed);
-      const statusLabel = closed ? 'Tutup' : 'Buka';
-      const statusClass = closed ? 'status-tutup' : 'status-buka';
-      const statusIcon = closed ? 'fa-door-closed' : 'fa-store';
+      const distText = extractNearbyDistanceText(null, item.distance || '0.0 km');
+      const etaText = hitungWaktuTempuh(distText);
       const imgSrc = item.image && String(item.image).trim() ? item.image : NEARBY_IMAGE_FALLBACK;
 
       return `
-        <div class="item-nearby-row" style="animation-delay:${idx * 0.06}s">
+        <div class="item-nearby-row ${closed ? 'is-store-closed' : 'is-store-open'}" style="--card-delay:${Math.min(idx, 8) * 55}ms">
           <a href="${item.url || '#'}" class="item-nearby-link">
-            <img src="${imgSrc}" alt="${item.title || 'Toko Terdekat'}" loading="lazy" class="item-nearby-image" />
-            <span class="item-nearby-title">${item.title || 'Toko Terdekat'}</span>
-            <span class="item-nearby-distance meta-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${item.distance || '0.0 km'}</span></span>
-            <span class="badge-status ${statusClass}"><i class="fa-solid ${statusIcon}" aria-hidden="true"></i><span>${statusLabel}</span></span>
+            <div class="item-nearby-img-wrapper ${closed ? 'img-tutup-mode' : ''}">
+              <img src="${imgSrc}" alt="${item.title || 'Toko Pilihan'}" loading="lazy" class="item-nearby-image" />
+              ${closed ? '<div class="closed-badge-image"><i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span></div>' : ''}
+            </div>
+            <div class="item-nearby-content-right">
+              <div class="item-nearby-title">${item.title || 'Toko Pilihan'}</div>
+              <div class="item-nearby-subtitle">${item.subtitle || 'Toko Sekitaran anda'}</div>
+              <div class="item-nearby-meta-row">
+                ${buildNearbyMetaRowHtml(closed, distText, etaText)}
+              </div>
+            </div>
           </a>
         </div>
       `;
@@ -380,7 +409,17 @@ function renderNearbyProducts(immediateMount = false) {
     } else {
       container.innerHTML = `<div class="item-nearby-head">${cardsHtml}</div>`;
     }
-    container.querySelectorAll('.item-nearby-row').forEach(susunUlangStrukturCard);
+
+    container.querySelectorAll('.item-nearby-row').forEach((row, idx) => {
+      const item = NEARBY_PRODUCTS[idx] || {};
+      susunUlangStrukturCard(row, {
+        title: item.title,
+        subtitle: item.subtitle,
+        distance: item.distance,
+        image: item.image,
+        isClosed: Boolean(item.isClosed)
+      });
+    });
     toggleNearbyFallback(container, false);
     return;
   }
@@ -389,7 +428,10 @@ function renderNearbyProducts(immediateMount = false) {
     .filter((el) => !el.closest('#nearbyFallbackEmpty, #emptyNearbyCard'));
 
   if (injectedRows.length > 0) {
-    injectedRows.forEach(susunUlangStrukturCard);
+    injectedRows.forEach((row, idx) => {
+      row.style.setProperty('--card-delay', `${Math.min(idx, 8) * 55}ms`);
+      susunUlangStrukturCard(row);
+    });
     toggleNearbyFallback(container, false);
     return;
   }
@@ -813,9 +855,14 @@ function syncNearbyEmptyState() {
 
   isRenderingNearbyEmpty = true;
   if (hasRealNearbyStore(container)) {
-    container.querySelectorAll('.item-nearby-row, .item-row').forEach((row) => {
+    container.querySelectorAll('.item-nearby-row, .item-row').forEach((row, idx) => {
       if (!row.closest('#nearbyFallbackEmpty, #emptyNearbyCard')) {
-        susunUlangStrukturCard(row);
+        if (row.dataset.normalized !== '1') {
+          row.style.setProperty('--card-delay', `${Math.min(idx, 8) * 55}ms`);
+          susunUlangStrukturCard(row);
+        } else {
+          row.querySelectorAll('img').forEach(bindNearbyImageFallback);
+        }
       }
     });
     toggleNearbyFallback(container, false);
