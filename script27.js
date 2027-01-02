@@ -96,11 +96,18 @@ function bindNearbyImageFallback(imgEl) {
 }
 
 function hitungWaktuTempuh(distanceStr) {
-  const km = parseFloat(String(distanceStr || '').replace(/[^\d.]/g, ''));
-  if (isNaN(km)) return '15-25 min';
-  const waktuMin = Math.round(km * 3) + 10;
-  const waktuMax = Math.round(km * 4) + 15;
-  return `${waktuMin}-${waktuMax} min`;
+  const raw = String(distanceStr || '').trim().toLowerCase().replace(',', '.');
+  const num = parseFloat(raw.replace(/[^\d.]/g, ''));
+
+  if (!Number.isFinite(num) || num <= 0) return '0 min';
+
+  // Konversi ke km jika satuan meter (m) dan bukan km
+  const km = /\bm\b/.test(raw) && !/\bkm\b/.test(raw) ? num / 1000 : num;
+  if (km <= 0) return '0 min';
+
+  // Estimasi real: ~3 menit/km (rata-rata kecepatan ~20 km/jam di dalam kota)
+  const menit = Math.round(km * 3);
+  return `${Math.max(1, menit)} min`;
 }
 
 function normalizeClosedFlag(rawVal) {
