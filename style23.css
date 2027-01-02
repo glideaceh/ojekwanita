@@ -2403,7 +2403,7 @@
       background: #ffffff;
       border-radius: 22px;
       box-shadow: 0 10px 24px -8px rgba(255, 31, 138, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
-      overflow: visible;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       transition: transform 0.32s var(--ease-spring), box-shadow 0.32s var(--ease-smooth), border-color 0.25s ease;
@@ -2435,7 +2435,6 @@
       min-height: 222px !important;
       height: auto !important;
       position: relative;
-      overflow: visible;
     }
 
     .item-nearby-img-wrapper {
@@ -2446,7 +2445,6 @@
       flex-shrink: 0;
       transition: all 0.35s var(--ease-smooth);
       overflow: hidden;
-      border-radius: 20px 20px 0 0;
       background: #fdf2f8;
     }
 
@@ -2482,16 +2480,12 @@
     }
 
     .img-tutup-mode .item-nearby-image,
-    .item-nearby-row.is-store-closed .item-nearby-image,
-    .item-nearby-row[data-store-status="closed"] .item-nearby-image,
-    .item-nearby-row[data-status="closed"] .item-nearby-image,
-    .item-nearby-row[data-status="tutup"] .item-nearby-image {
+    .item-nearby-row.is-store-closed .item-nearby-image {
       filter: grayscale(100%) brightness(0.76) contrast(1.05);
     }
 
     .img-tutup-mode::after,
-    .item-nearby-row.is-store-closed .item-nearby-img-wrapper::after,
-    .item-nearby-row[data-store-status="closed"] .item-nearby-img-wrapper::after {
+    .item-nearby-row.is-store-closed .item-nearby-img-wrapper::after {
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.56) 100%);
       opacity: 1;
     }
@@ -2517,7 +2511,7 @@
       text-align: center;
       white-space: nowrap;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      z-index: 6;
+      z-index: 3;
       overflow: hidden;
       animation: nearbyClosedFloat 2.8s ease-in-out infinite, nearbyClosedPulse 2.4s ease-in-out infinite;
     }
@@ -2727,7 +2721,7 @@
       flex-direction: column !important;
       scroll-snap-align: start;
       flex-shrink: 0 !important;
-      overflow: visible !important;
+      overflow: hidden !important;
       animation: nearbyCardEnter 0.52s var(--ease-spring) var(--card-delay, 0ms) both;
       transition: transform 0.32s var(--ease-spring),
                   box-shadow 0.32s var(--ease-smooth),
@@ -2750,7 +2744,6 @@
 
     #nearbyProductsContainer .item-link,
     #nearbyProductsContainer .item-nearby-link {
-      position: relative !important;
       display: flex !important;
       flex-direction: column !important;
       flex: 1 1 auto !important;
@@ -2759,7 +2752,6 @@
       height: auto !important;
       text-decoration: none !important;
       color: #1f1219 !important;
-      overflow: visible !important;
     }
 
     /* Gambar tidak terpotong: lebar penuh kartu, tinggi mengikuti rasio asli */
@@ -2795,43 +2787,37 @@
       transform: scale(1.05) !important;
     }
 
-    /* Posisi label Buka/Tutup di bawah gambar, sebelah kanan, tepat di tengah batas gambar & card */
-    #nearbyProductsContainer .item-nearby-link .badge-status,
-    #nearbyProductsContainer .item-link .badge-status,
-    #nearbyProductsContainer .item-nearby-row .badge-status {
-      position: absolute !important;
-      right: 12px !important;
-      top: var(--img-bottom, 132px) !important;
-      bottom: auto !important;
-      transform: translateY(-50%) !important;
-      z-index: 8 !important;
-      margin: 0 !important;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14) !important;
-    }
-
-    /* Mode tutup: gambar abu-abu & label Di Luar Operasional muncul */
     #nearbyProductsContainer .img-tutup-mode .item-nearby-image,
     #nearbyProductsContainer .img-tutup-mode .item-image,
     #nearbyProductsContainer .item-nearby-row.is-store-closed .item-nearby-image,
     #nearbyProductsContainer .item-nearby-row.is-store-closed .item-image,
-    #nearbyProductsContainer .item-nearby-row[data-store-status="closed"] .item-nearby-image,
-    #nearbyProductsContainer .item-nearby-row[data-store-status="closed"] .item-image,
+    #nearbyProductsContainer .item-nearby-row[data-closed="true"] .item-nearby-image,
+    #nearbyProductsContainer .item-nearby-row[data-closed="true"] .item-image,
     #nearbyProductsContainer .item-nearby-row[data-status="closed"] .item-nearby-image,
-    #nearbyProductsContainer .item-nearby-row[data-status="tutup"] .item-nearby-image {
-      filter: grayscale(100%) brightness(0.76) contrast(1.05) !important;
+    #nearbyProductsContainer .item-nearby-row[data-status="closed"] .item-image,
+    #nearbyProductsContainer .item-nearby-row[data-status="tutup"] .item-nearby-image,
+    #nearbyProductsContainer .item-nearby-row[data-status="tutup"] .item-image,
+    #nearbyProductsContainer .item-nearby-row:has(.status-tutup) .item-nearby-image,
+    #nearbyProductsContainer .item-nearby-row:has(.status-tutup) .item-image {
+      filter: grayscale(100%) brightness(0.74) contrast(1.06) !important;
     }
 
-    #nearbyProductsContainer .item-nearby-row.is-store-closed .closed-badge-image,
-    #nearbyProductsContainer .item-nearby-row[data-store-status="closed"] .closed-badge-image,
-    #nearbyProductsContainer .item-nearby-row[data-status="closed"] .closed-badge-image,
-    #nearbyProductsContainer .item-nearby-row[data-status="tutup"] .closed-badge-image,
-    #nearbyProductsContainer .img-tutup-mode .closed-badge-image {
-      display: inline-flex !important;
-      position: absolute !important;
-      top: 50% !important;
-      left: 50% !important;
-      transform: translate(-50%, -50%) !important;
-      z-index: 6 !important;
+    #nearbyProductsContainer .item-nearby-row.is-store-closed,
+    #nearbyProductsContainer .item-nearby-row[data-closed="true"],
+    #nearbyProductsContainer .item-nearby-row[data-status="closed"],
+    #nearbyProductsContainer .item-nearby-row[data-status="tutup"],
+    #nearbyProductsContainer .item-nearby-row:has(.status-tutup) {
+      border-color: #fecdd3 !important;
+    }
+
+    #nearbyProductsContainer .item-nearby-row.is-store-closed .item-nearby-img-wrapper::after,
+    #nearbyProductsContainer .item-nearby-row[data-closed="true"] .item-nearby-img-wrapper::after,
+    #nearbyProductsContainer .item-nearby-row[data-status="closed"] .item-nearby-img-wrapper::after,
+    #nearbyProductsContainer .item-nearby-row[data-status="tutup"] .item-nearby-img-wrapper::after,
+    #nearbyProductsContainer .item-nearby-row:has(.status-tutup) .item-nearby-img-wrapper::after,
+    #nearbyProductsContainer .img-tutup-mode::after {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.62) 100%) !important;
+      opacity: 1 !important;
     }
 
     #nearbyProductsContainer .closed-badge-image,
@@ -2859,9 +2845,20 @@
       text-align: center;
       white-space: nowrap;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      z-index: 6;
+      z-index: 3;
       overflow: hidden;
       animation: nearbyClosedFloat 2.8s ease-in-out infinite, nearbyClosedPulse 2.4s ease-in-out infinite;
+    }
+
+    #nearbyProductsContainer .item-nearby-row.is-store-closed .closed-badge-image,
+    #nearbyProductsContainer .item-nearby-row[data-closed="true"] .closed-badge-image,
+    #nearbyProductsContainer .item-nearby-row[data-status="closed"] .closed-badge-image,
+    #nearbyProductsContainer .item-nearby-row[data-status="tutup"] .closed-badge-image,
+    #nearbyProductsContainer .item-nearby-row:has(.status-tutup) .closed-badge-image,
+    #nearbyProductsContainer .img-tutup-mode .closed-badge-image {
+      display: inline-flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
     }
 
     #nearbyProductsContainer .closed-badge-image::before {
@@ -2879,9 +2876,43 @@
       display: flex !important;
       flex-direction: column !important;
       gap: 5px;
-      padding: 18px 12px 13px 12px;
+      padding: 11px 12px 13px 12px;
       flex: 1 1 auto !important;
       min-height: 78px;
+    }
+
+    /* Baris judul sejajar kanan dengan badge Buka/Tutup */
+    #nearbyProductsContainer .item-nearby-title-row {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+
+    #nearbyProductsContainer .item-nearby-title-row .item-title,
+    #nearbyProductsContainer .item-nearby-title-row .item-nearby-title {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+    }
+
+    #nearbyProductsContainer .item-nearby-title-row .badge-status {
+      flex: 0 0 auto !important;
+      margin-top: 1px !important;
+    }
+
+    /* Fallback jika JS belum membungkus judul dengan .item-nearby-title-row */
+    #nearbyProductsContainer .item-nearby-content-below:has(.badge-status):not(:has(.item-nearby-title-row)) {
+      position: relative;
+      padding-right: 76px !important;
+    }
+
+    #nearbyProductsContainer .item-nearby-content-below:has(.badge-status):not(:has(.item-nearby-title-row)) .badge-status {
+      position: absolute !important;
+      top: 11px !important;
+      right: 12px !important;
+      margin: 0 !important;
     }
 
     #nearbyProductsContainer .item-title,
@@ -2913,10 +2944,6 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 6px;
-    }
-
-    #nearbyProductsContainer .item-nearby-meta-row .badge-status {
-      display: none !important;
     }
 
     #nearbyProductsContainer .badge-status,
@@ -2962,9 +2989,10 @@
     }
 
     #nearbyProductsContainer .status-tutup {
-      background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
-      color: #be123c;
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      animation: none !important;
+      background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
+      color: #be123c !important;
+      border: 1px solid rgba(244, 63, 94, 0.4) !important;
     }
 
     #nearbyProductsContainer .meta-item,
@@ -3007,8 +3035,8 @@
     }
 
     #nearbyProductsContainer .item-nearby-row>*:not(.item-nearby-link),
-    #nearbyProductsContainer .item-nearby-link>*:not(.item-nearby-img-wrapper):not(.item-nearby-content-below):not(.badge-status):not(img):not(span):not(div):not(p):not(h3):not(h4),
-    #nearbyProductsContainer .item-nearby-content-below>*:not(.item-nearby-title):not(.item-nearby-subtitle):not(.item-nearby-meta-row):not(span):not(div):not(p) {
+    #nearbyProductsContainer .item-nearby-link>*:not(.item-nearby-img-wrapper):not(.item-nearby-content-below):not(img):not(span):not(div):not(p):not(h3):not(h4),
+    #nearbyProductsContainer .item-nearby-content-below>*:not(.item-nearby-title-row):not(.item-nearby-title):not(.item-nearby-subtitle):not(.item-nearby-meta-row):not(span):not(div):not(p) {
       display: none !important;
     }
 
@@ -4609,7 +4637,7 @@
 
 /* =========================================================
    BADGE PESAN PULSE RADAR SMOOTH ({jumlah_pesan})
-========================================================= */
+========================================================== */
 .profile-menu-card--has-badge {
   position: relative;
 }
