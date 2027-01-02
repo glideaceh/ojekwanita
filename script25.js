@@ -1514,90 +1514,111 @@ document.addEventListener('DOMContentLoaded', () => {
   bindCustomServicePopups();
 });
 
-function isStoreClosedFromSources(row, explicitClosed) {
+function isNearbyRowClosed(row, explicitClosed) {
   if (typeof explicitClosed === 'boolean') return explicitClosed;
   
-  const attrs = [
-      row?.dataset?.status,
-      row?.dataset?.storeStatus,
-      row?.getAttribute?.('data-status'),
-      row?.getAttribute?.('data-store-status'),
-      row?.getAttribute?.('data-buka'),
-      row?.getAttribute?.('data-operasional')
-    ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
+  const attrStatus = String(
+    row?.dataset?.storeStatus ||
+    row?.dataset?.status ||
+    row?.getAttribute?.('data-status') ||
+    row?.getAttribute?.('data-closed') ||
+    ''
+  ).toLowerCase().trim();
   
-  if (/\b(tutup|closed|close|offline|nonaktif|luar operasional)\b/.test(attrs)) {
+  if (attrStatus === 'true' || attrStatus === 'closed' || attrStatus === 'tutup') return true;
+  if (attrStatus === 'false' || attrStatus === 'open' || attrStatus === 'buka') return false;
+  
+  const statusNode = row?.querySelector?.('.badge-status, .status-badge, [class*="status"]');
+  const statusText = String(statusNode?.textContent || '').toLowerCase();
+  if (statusText.includes('tutup') || statusText.includes('closed') || statusText.includes('luar operasional')) {
     return true;
   }
-  if (/\b(buka|open|online|aktif)\b/.test(attrs)) {
-    return false;
-  }
+  if (statusNode?.classList?.contains('status-tutup')) return true;
   
-  const rawText = ((row?.innerText || row?.textContent || '') + ' ' + (row?.className || '')).toLowerCase();
-  return (
-    rawText.includes('tutup') ||
-    rawText.includes('closed') ||
-    rawText.includes('close') ||
-    rawText.includes('luar operasional') ||
-    rawText.includes('status-tutup')
-  );
+  const fullText = String(row?.innerText || row?.textContent || '').toLowerCase();
+  return /\b(tutup|closed|di luar operasional)\b/.test(fullText);
 }
 
-function syncNearbyBadgeBoundary(row) {
+function syncNearbyCardHeaderAndStatus(row, options = {}) {
   if (!row) return;
-  const link = row.querySelector('a.item-nearby-link, a.item-link, a');
-  const img = row.querySelector('img.item-nearby-image, img.item-image, img');
-  const badge = link?.querySelector('.badge-status') || row.querySelector('.badge-status');
-  if (!link || !img || !badge) return;
   
-  if (badge.parentElement !== link) {
-    link.appendChild(badge);
-  }
-  
-  const applyPos = () => {
-    const imgRect = img.getBoundingClientRect();
-    const linkRect = link.getBoundingClientRect();
-    if (imgRect.height > 0 && linkRect.height > 0) {
-      const bottomOffset = Math.round(imgRect.bottom - linkRect.top);
-      link.style.setProperty('--img-bottom', `${bottomOffset}px`);
-    }
-  };
-  
-  applyPos();
-  if (!img.complete) {
-    img.addEventListener('load', applyPos, { once: true });
-  }
-}
-
-function applyNearbyClosedVisuals(row, isClosed) {
+  const isClosed = isNearbyRowClosed(row, options.isClosed);
   row.classList.toggle('is-store-closed', isClosed);
   row.classList.toggle('is-store-open', !isClosed);
+  row.dataset.closed = String(isClosed);
   row.dataset.storeStatus = isClosed ? 'closed' : 'open';
   
-  const imgWrapper = row.querySelector('.item-nearby-img-wrapper');
+  const link = row.querySelector('a.item-nearby-link, a') || row;
+  const imgWrapper =
+    link.querySelector('.item-nearby-img-wrapper') ||
+    (() => {
+      const img = link.querySelector('img.item-nearby-image, img');
+      if (!img) return null;
+      const wrap = document.createElement('div');
+      wrap.className = 'item-nearby-img-wrapper';
+      img.parentNode.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      return wrap;
+    })();
+  
   if (imgWrapper) {
     imgWrapper.classList.toggle('img-tutup-mode', isClosed);
     imgWrapper.querySelectorAll('.closed-badge-image').forEach((el) => el.remove());
     
     if (isClosed) {
-      const floatingLabel = document.createElement('div');
-      floatingLabel.className = 'closed-badge-image';
-      floatingLabel.innerHTML = `<i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span>`;
-      imgWrapper.appendChild(floatingLabel);
+      const badge = document.createElement('div');
+      badge.className = 'closed-badge-image';
+      badge.innerHTML = '<i class="fas fa-moon" aria-hidden="true"></i><span>Di Luar Operasional</span>';
+      imgWrapper.appendChild(badge);
     }
   }
   
-  const badge = row.querySelector('.badge-status');
-  if (badge) {
-    badge.classList.toggle('status-tutup', isClosed);
-    badge.classList.toggle('status-buka', !isClosed);
-    badge.innerHTML = isClosed ?
-      `<i class="fas fa-door-closed" aria-hidden="true"></i><span>Tutup</span>` :
-      `<span class="status-dot-live" aria-hidden="true"></span><span>Buka</span>`;
+  const contentBelow =
+    link.querySelector('.item-nearby-content-below') ||
+    link.querySelector('.item-nearby-content-right') ||
+    link;
+  
+  const titleEl = contentBelow.querySelector('.item-nearby-title, .item-title');
+  const metaRow = contentBelow.querySelector('.item-nearby-meta-row');
+  
+  let statusBadge =
+    contentBelow.querySelector('.badge-status') ||
+    row.querySelector('.badge-status');
+  
+  if (!statusBadge && metaRow) {
+    statusBadge = document.createElement('span');
+    statusBadge.className = 'badge-status is-animated';
   }
   
-  syncNearbyBadgeBoundary(row);
+  if (statusBadge) {
+    statusBadge.classList.remove('status-buka', 'status-tutup');
+    statusBadge.classList.add(isClosed ? 'status-tutup' : 'status-buka');
+    statusBadge.innerHTML = isClosed ?
+      '<i class="fas fa-door-closed" aria-hidden="true"></i><span>Tutup</span>' :
+      '<i class="fas fa-store" aria-hidden="true"></i><span>Buka</span>';
+    
+    if (titleEl) {
+      let titleRow = contentBelow.querySelector('.item-nearby-title-row');
+      if (!titleRow) {
+        titleRow = document.createElement('div');
+        titleRow.className = 'item-nearby-title-row';
+        titleEl.parentNode.insertBefore(titleRow, titleEl);
+        titleRow.appendChild(titleEl);
+      }
+      if (statusBadge.parentElement !== titleRow) {
+        titleRow.appendChild(statusBadge);
+      }
+    }
+  }
+  
+  if (metaRow) {
+    metaRow.querySelectorAll('.badge-status').forEach((el) => el.remove());
+  }
+}
+
+function applyNearbyClosedSync(container = document.getElementById('nearbyProductsContainer')) {
+  if (!container) return;
+  container.querySelectorAll('.item-nearby-row, .item-row').forEach((row) => {
+    syncNearbyCardHeaderAndStatus(row);
+  });
 }
