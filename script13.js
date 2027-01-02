@@ -308,7 +308,6 @@ function getMenuUrl(menuId) {
       const rawText = (container.textContent || '').trim();
       const isUnreplacedPlaceholder =
         !rawText ||
-        rawText === '{loakasi_Terdekat}' ||
         rawText === '{lokasi_terdekat}' ||
         rawText === '{produk_terdekat}';
 
@@ -1386,47 +1385,3 @@ function bindProfileMenuActions() {
   }, true);
 }
 
-/* ---------------------------------------------------------
-   DETEKSI {lokasi_terdekat} DI WIDGET JAGEL.ID
----------------------------------------------------------- */
-function hasRealNearbyStore(container) {
-  if (!container) return false;
-  if (container.querySelector('.empty-nearby-card, .nearby-empty-card')) return false;
-  
-  const storeNodes = container.querySelectorAll(
-    '.item-nearby-row, .item-row, .product-card, .store-card, .merchant-card, .item-card, [data-product-id], [data-store-id]'
-  );
-  if (storeNodes.length > 0) return true;
-  
-  const rawText = (container.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-  if (!rawText) return false;
-  
-  const emptyMarkers = [
-    '{lokasi_terdekat}',
-    '{loakasi_terdekat}',
-    '{produk_terdekat}',
-    'belum ada produk terdekat',
-    'tidak ada toko',
-    'kosong',
-    'null',
-    'undefined'
-  ];
-  
-  return !emptyMarkers.some((marker) => rawText.includes(marker));
-}
-
-function syncNearbyEmptyState() {
-  const container = document.getElementById('nearbyProductsContainer');
-  if (!container || isRenderingNearbyEmpty) return;
-  
-  if (hasRealNearbyStore(container)) {
-    return;
-  }
-  
-  isRenderingNearbyEmpty = true;
-  renderEmptyNearbyCard(true);
-  requestAnimationFrame(() => {
-    isRenderingNearbyEmpty = false;
-  });
-}
-   
