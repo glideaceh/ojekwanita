@@ -2315,15 +2315,65 @@
       .empty-shopper-svg,
       .empty-shopper-bag,
       .latest-products-badge,
-      .hero-card.is-scrolled .hero-dark-overlay {
+      .hero-card.is-scrolled .hero-dark-overlay,
+      #nearbyProductsContainer .item-nearby-row,
+      #nearbyProductsContainer .status-buka,
+      #nearbyProductsContainer .closed-badge-image::before {
         animation: none !important;
         transition-duration: 0.05s !important;
       }
     }
-    
+
     /* ==========================================================================
-       Daftar Produk Terdekat - Scroll Horizontal
+       Daftar Produk Terdekat - Scroll Horizontal Modern Beranimasi & Smooth
     ========================================================================== */
+    @keyframes nearbyCardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.965);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes nearbyOpenPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(0, 170, 91, 0.34);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(0, 170, 91, 0);
+      }
+    }
+
+    @keyframes nearbyClosedPulse {
+      0%, 100% {
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28), 0 0 0 0 rgba(255, 71, 87, 0.35);
+      }
+      50% {
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28), 0 0 0 6px rgba(255, 71, 87, 0);
+      }
+    }
+
+    @keyframes nearbyBadgeShimmer {
+      0%, 62% {
+        transform: translateX(-140%) skewX(-18deg);
+      }
+      100% {
+        transform: translateX(250%) skewX(-18deg);
+      }
+    }
+
+    @keyframes nearbyClosedFloat {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, calc(-50% - 2px)) scale(1.03);
+      }
+    }
+
     .item-nearby-head {
       display: flex !important;
       flex-direction: row !important;
@@ -2344,27 +2394,34 @@
     }
 
     .item-nearby-row {
-      flex: 0 0 212px !important;
-      width: 212px !important;
-      min-width: 212px !important;
-      max-width: 212px !important;
-      min-height: 215px !important;
+      flex: 0 0 218px !important;
+      width: 218px !important;
+      min-width: 218px !important;
+      max-width: 218px !important;
+      min-height: 222px !important;
       height: auto !important;
       background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 8px 20px -4px rgba(255, 31, 138, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+      border-radius: 22px;
+      box-shadow: 0 10px 24px -8px rgba(255, 31, 138, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      border: 1px solid #fce7f3;
+      transition: transform 0.32s var(--ease-spring), box-shadow 0.32s var(--ease-smooth), border-color 0.25s ease;
+      border: 1.5px solid #fce7f3;
       box-sizing: border-box;
       position: relative;
       scroll-snap-align: start;
+      animation: nearbyCardEnter 0.52s var(--ease-spring) var(--card-delay, 0ms) both;
+    }
+
+    .item-nearby-row:hover {
+      transform: translateY(-4px);
+      border-color: #ff5ca8;
+      box-shadow: 0 16px 32px -8px rgba(255, 31, 138, 0.24);
     }
 
     .item-nearby-row:active {
-      transform: scale(0.985);
+      transform: scale(0.98);
       background-color: #fff8fb;
     }
 
@@ -2375,7 +2432,7 @@
       flex-direction: column;
       flex: 1 1 auto;
       width: 100%;
-      min-height: 215px !important;
+      min-height: 222px !important;
       height: auto !important;
       position: relative;
     }
@@ -2383,48 +2440,93 @@
     .item-nearby-img-wrapper {
       position: relative;
       width: 100%;
-      min-height: 128px;
+      min-height: 132px;
       height: auto;
       flex-shrink: 0;
-      transition: all 0.3s ease;
+      transition: all 0.35s var(--ease-smooth);
       overflow: hidden;
       background: #fdf2f8;
     }
 
+    .item-nearby-img-wrapper::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.03) 0%, rgba(15, 23, 42, 0.24) 100%);
+      pointer-events: none;
+      opacity: 0.7;
+      transition: opacity 0.3s ease;
+    }
+
+    .item-nearby-row:hover .item-nearby-img-wrapper::after {
+      opacity: 1;
+    }
+
     .item-nearby-image {
       width: 100% !important;
-      min-height: 128px !important;
+      min-height: 132px !important;
       height: auto !important;
-      max-height: 160px !important;
+      max-height: 162px !important;
       object-fit: cover;
       margin: 0 !important;
-      border-radius: 18px 18px 0 0 !important;
+      border-radius: 20px 20px 0 0 !important;
       background-color: #fdf2f8;
-      transition: filter 0.3s ease;
+      transition: filter 0.35s ease, transform 0.48s var(--ease-spring);
       display: block;
     }
 
-    .img-tutup-mode .item-nearby-image {
-      filter: grayscale(100%) brightness(0.9);
+    .item-nearby-row:hover .item-nearby-image {
+      transform: scale(1.05);
     }
 
+    .img-tutup-mode .item-nearby-image {
+      filter: grayscale(100%) brightness(0.76) contrast(1.05);
+    }
+
+    .img-tutup-mode::after {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.56) 100%);
+      opacity: 1;
+    }
+
+    /* Label Floating di Tengah Gambar (Glassmorphism + Animasi Operasional) */
     .closed-badge-image {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(28, 30, 33, 0.72);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 22, 29, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #ffffff;
-      padding: 5px 10px;
-      border-radius: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       text-align: center;
       white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      z-index: 3;
+      overflow: hidden;
+      animation: nearbyClosedFloat 2.8s ease-in-out infinite, nearbyClosedPulse 2.4s ease-in-out infinite;
+    }
+
+    .closed-badge-image::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: nearbyBadgeShimmer 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .closed-badge-image i {
+      font-size: 10px;
+      color: #fda4af;
     }
 
     .item-nearby-content-right {
@@ -2444,7 +2546,7 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       color: #1f1219;
       margin: 0;
       line-height: 1.3;
@@ -2453,7 +2555,7 @@
     .item-nearby-subtitle {
       font-size: 11px;
       color: #6b7280;
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2462,55 +2564,93 @@
     .item-nearby-meta-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-      flex-wrap: nowrap;
-      overflow: hidden;
+      gap: 6px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+      overflow: visible;
     }
 
+    /* Badge Status Buka/Tutup Modern Beranimasi */
     .badge-status {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 8px;
+      font-weight: 800;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      line-height: 1.15;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
+    }
+
+    .badge-status::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: nearbyBadgeShimmer 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .badge-status i {
+      font-size: 9.5px;
       flex-shrink: 0;
     }
 
     .status-buka {
-      background-color: #e6f7ee;
-      color: #00aa5b;
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #047857;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      animation: nearbyOpenPulse 2.4s ease-in-out infinite;
+    }
+
+    .status-buka .status-dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #00aa5b;
+      flex-shrink: 0;
     }
 
     .status-tutup {
-      background-color: #ffebe6;
-      color: #ff4757;
+      background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
+      color: #be123c;
+      border: 1px solid rgba(244, 63, 94, 0.35);
     }
 
     .meta-item {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 11px;
-      color: #475467;
-      font-weight: 600;
+      font-size: 10.5px;
+      color: #334155;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 3.5px 7.5px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .item-nearby-row:hover .meta-item {
+      background: #fff5fa;
+      border-color: #fbcfe8;
     }
 
     .meta-item i {
       color: #ff1f8a;
-      font-size: 11px;
+      font-size: 10px;
     }
 
-    @keyframes nearbyCardEnter {
-      0% {
-        opacity: 0;
-        transform: translateY(12px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    .meta-item.meta-eta i {
+      color: #c026d3;
     }
 
     #nearbyProductsContainer {
@@ -2547,14 +2687,14 @@
 
     #nearbyProductsContainer .item-row,
     #nearbyProductsContainer .item-nearby-row {
-      flex: 0 0 212px !important;
-      width: 212px !important;
-      min-width: 212px !important;
-      max-width: 212px !important;
-      min-height: 215px !important;
+      flex: 0 0 218px !important;
+      width: 218px !important;
+      min-width: 218px !important;
+      max-width: 218px !important;
+      min-height: 222px !important;
       height: auto !important;
       margin-bottom: 0 !important;
-      border-radius: 20px !important;
+      border-radius: 22px !important;
       background: #ffffff !important;
       border: 1.5px solid #fbcfe8 !important;
       box-shadow: 0 10px 24px -8px rgba(255, 31, 138, 0.16) !important;
@@ -2563,9 +2703,9 @@
       scroll-snap-align: start;
       flex-shrink: 0 !important;
       overflow: hidden !important;
-      animation: nearbyCardEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      animation: nearbyCardEnter 0.52s var(--ease-spring) var(--card-delay, 0ms) both;
+      transition: transform 0.32s var(--ease-spring),
+                  box-shadow 0.32s var(--ease-smooth),
                   border-color 0.25s ease !important;
     }
 
@@ -2580,7 +2720,7 @@
     #nearbyProductsContainer .item-nearby-row:hover {
       transform: translateY(-4px) !important;
       border-color: #ff5ca8 !important;
-      box-shadow: 0 16px 30px -8px rgba(255, 31, 138, 0.24) !important;
+      box-shadow: 0 16px 32px -8px rgba(255, 31, 138, 0.25) !important;
     }
 
     #nearbyProductsContainer .item-link,
@@ -2589,7 +2729,7 @@
       flex-direction: column !important;
       flex: 1 1 auto !important;
       width: 100% !important;
-      min-height: 215px !important;
+      min-height: 222px !important;
       height: auto !important;
       text-decoration: none !important;
       color: #1f1219 !important;
@@ -2599,11 +2739,11 @@
     #nearbyProductsContainer .item-nearby-img-wrapper {
       position: relative;
       width: 100% !important;
-      min-height: 128px;
+      min-height: 132px;
       height: auto !important;
       flex-shrink: 0;
       overflow: hidden;
-      border-radius: 18px 18px 0 0;
+      border-radius: 20px 20px 0 0;
       background: #fdf2f8;
     }
 
@@ -2612,20 +2752,25 @@
       display: block !important;
       width: 100% !important;
       max-width: 100% !important;
-      min-height: 128px !important;
+      min-height: 132px !important;
       height: auto !important;
-      max-height: 160px !important;
+      max-height: 162px !important;
       object-fit: cover !important;
       margin: 0 !important;
-      border-radius: 18px 18px 0 0 !important;
+      border-radius: 20px 20px 0 0 !important;
       border-bottom: 1px solid #fce7f3 !important;
       background-color: #fdf2f8 !important;
-      transition: filter 0.3s ease, transform 0.35s ease !important;
+      transition: filter 0.35s ease, transform 0.48s var(--ease-spring) !important;
+    }
+
+    #nearbyProductsContainer .item-row:hover .item-image,
+    #nearbyProductsContainer .item-row:hover .item-nearby-image {
+      transform: scale(1.05) !important;
     }
 
     #nearbyProductsContainer .img-tutup-mode .item-nearby-image,
     #nearbyProductsContainer .img-tutup-mode .item-image {
-      filter: grayscale(100%) brightness(0.9) !important;
+      filter: grayscale(100%) brightness(0.76) contrast(1.05) !important;
     }
 
     #nearbyProductsContainer .closed-badge-image {
@@ -2633,18 +2778,34 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(28, 30, 33, 0.72);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 22, 29, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #ffffff;
-      padding: 5px 10px;
-      border-radius: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       text-align: center;
       white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      z-index: 3;
+      overflow: hidden;
+      animation: nearbyClosedFloat 2.8s ease-in-out infinite, nearbyClosedPulse 2.4s ease-in-out infinite;
+    }
+
+    #nearbyProductsContainer .closed-badge-image::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: nearbyBadgeShimmer 3.8s ease-in-out infinite;
+      pointer-events: none;
     }
 
     /* Konten teks di bawah gambar */
@@ -2654,7 +2815,7 @@
       gap: 5px;
       padding: 11px 12px 13px 12px;
       flex: 1 1 auto !important;
-      min-height: 76px;
+      min-height: 78px;
     }
 
     #nearbyProductsContainer .item-title,
@@ -2689,36 +2850,76 @@
     }
 
     #nearbyProductsContainer .badge-status {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 10.5px;
       font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 8px;
-      line-height: 1.2;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      line-height: 1.15;
+    }
+
+    #nearbyProductsContainer .badge-status::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: nearbyBadgeShimmer 4.2s ease-in-out infinite;
+      pointer-events: none;
     }
 
     #nearbyProductsContainer .status-buka {
-      background-color: #e6f7ee;
-      color: #00aa5b;
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #047857;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      animation: nearbyOpenPulse 2.4s ease-in-out infinite;
+    }
+
+    #nearbyProductsContainer .status-buka .status-dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #00aa5b;
+      flex-shrink: 0;
     }
 
     #nearbyProductsContainer .status-tutup {
-      background-color: #ffebe6;
-      color: #ff4757;
+      background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
+      color: #be123c;
+      border: 1px solid rgba(244, 63, 94, 0.35);
     }
 
     #nearbyProductsContainer .meta-item {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: #475467;
-      line-height: 1.2;
+      color: #334155;
+      line-height: 1.15;
+      padding: 3.5px 7.5px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    #nearbyProductsContainer .item-nearby-row:hover .meta-item {
+      background: #fff5fa;
+      border-color: #fbcfe8;
     }
 
     #nearbyProductsContainer .meta-item i {
       color: #ff1f8a;
-      font-size: 11px;
+      font-size: 10px;
+    }
+
+    #nearbyProductsContainer .meta-item.meta-eta i {
+      color: #c026d3;
     }
 
     #nearbyProductsContainer .item-nearby-row>*:not(.item-nearby-link),
@@ -4384,4 +4585,4 @@
   color: #059669;
   border-color: #a7f3d0;
 }
-```[cite: 4]
+```[cite: 6]
