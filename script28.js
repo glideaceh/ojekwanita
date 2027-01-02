@@ -95,19 +95,35 @@ function bindNearbyImageFallback(imgEl) {
   }
 }
 
+function parseDistanceToKm(distanceInput) {
+  if (typeof distanceInput === 'number') {
+    return Number.isFinite(distanceInput) && distanceInput > 0 ? distanceInput : 0;
+  }
+
+  const raw = String(distanceInput ?? '').trim().toLowerCase();
+  if (!raw) return null;
+
+  const match = raw.match(/(\d+(?:[.,]\d+)?)/);
+  if (!match) return null;
+
+  const value = parseFloat(match[1].replace(',', '.'));
+  if (!Number.isFinite(value)) return null;
+  if (value <= 0) return 0;
+
+  if (/\b(m|meter)\b/.test(raw) && !/\bkm\b/.test(raw)) {
+    return value / 1000;
+  }
+  return value;
+}
+
 function hitungWaktuTempuh(distanceStr) {
-  const raw = String(distanceStr || '').trim().toLowerCase().replace(',', '.');
-  const num = parseFloat(raw.replace(/[^\d.]/g, ''));
-
-  if (!Number.isFinite(num) || num <= 0) return '0 min';
-
-  // Konversi ke km jika satuan meter (m) dan bukan km
-  const km = /\bm\b/.test(raw) && !/\bkm\b/.test(raw) ? num / 1000 : num;
+  const km = parseDistanceToKm(distanceStr);
+  if (km === null) return '15-25 min';
   if (km <= 0) return '0 min';
 
-  // Estimasi real: ~3 menit/km (rata-rata kecepatan ~20 km/jam di dalam kota)
-  const menit = Math.round(km * 3);
-  return `${Math.max(1, menit)} min`;
+  // Kecepatan rata-rata 24 km/jam (2.5 menit/km) -> waktu estimasi real
+  const menitReal = Math.max(1, Math.round((km / 24) * 60));
+  return `${menitReal} min`;
 }
 
 function normalizeClosedFlag(rawVal) {
@@ -186,14 +202,22 @@ function isNearbyRowClosed(row, explicitClosed) {
 
 function extractNearbyDistanceText(row, fallbackDist) {
   const distEl = row?.querySelector?.('.item-nearby-distance, .meta-item[data-distance]');
-  const sourceText = distEl ? distEl.textContent : (fallbackDist || '0.0 km');
-  const cleaned = String(sourceText || '')
-    .replace(/[^\d.,\s-]|(km|m)\b/gi, (match) => (/^(km|m)$/i.test(match) ? match : ''))
-    .replace(/\s+/g, ' ')
-    .trim();
+  const sourceText = distEl ? distEl.textContent : (fallbackDist ?? '0.0 km');
+  const raw = String(sourceText ?? '').trim();
 
-  if (!cleaned) return fallbackDist || '0.0 km';
-  return /\b(km|m)\b/i.test(cleaned) ? cleaned : `${cleaned} km`;
+  const match = raw.match(/(\d+(?:[.,]\d+)?)/);
+  if (!match) return String(fallbackDist || '0.0 km').trim();
+
+  const numeric = parseFloat(match[1].replace(',', '.'));
+  const hasMeterUnit = /\b(m|meter)\b/i.test(raw) && !/\bkm\b/i.test(raw);
+  const hasKmUnit = /\bkm\b/i.test(raw);
+
+  if (numeric === 0) {
+    return hasMeterUnit ? '0 m' : '0 km';
+  }
+  if (hasMeterUnit) return `${match[1]} m`;
+  if (hasKmUnit) return `${match[1]} km`;
+  return `${match[1]} km`;
 }
 
 function buildNearbyMetaRowHtml(isClosed, distanceText, waktuTempuh) {
@@ -239,7 +263,7 @@ function susunUlangStrukturCard(row, options = {}) {
   ).replace(/\s+/g, ' ').trim();
 
   const subtitleText = (options.subtitle || 'Toko Sekitaran anda').trim();
-  const distanceText = extractNearbyDistanceText(row, options.distance || '0.0 km');
+  const distanceText = extractNearbyDistanceText(row, options.distance ?? '0.0 km');
   const waktuTempuh = hitungWaktuTempuh(distanceText);
 
   row.classList.toggle('is-store-closed', isClosed);
@@ -261,6 +285,8 @@ function susunUlangStrukturCard(row, options = {}) {
   imgEl.className = 'item-nearby-image';
   imgEl.alt = titleText;
   imgEl.loading = 'lazy';
+  imgEl.removeAttribute('width');
+  imgEl.removeAttribute('height');
   if (!existingImg || options.image) {
     imgEl.src = imgSrc;
   }
@@ -374,7 +400,6 @@ function syncNearbyCardHeaderAndStatus(row, options = {}) {
     statusBadge.className = 'badge-status is-animated';
   }
 
-  // Hapus badge duplikat saja, jangan hapus badge utama
   allBadges.slice(1).forEach((el) => el.remove());
 
   statusBadge.classList.remove('status-buka', 'status-tutup');
@@ -396,6 +421,14 @@ function syncNearbyCardHeaderAndStatus(row, options = {}) {
     }
   } else if (metaRow && statusBadge.parentElement !== metaRow) {
     metaRow.prepend(statusBadge);
+  }
+
+  const distSpan = metaRow?.querySelector('.meta-distance span');
+  const etaSpan = metaRow?.querySelector('.meta-eta span');
+  if (distSpan && etaSpan) {
+    const distText = extractNearbyDistanceText(row, distSpan.textContent);
+    distSpan.textContent = distText;
+    etaSpan.textContent = hitungWaktuTempuh(distText);
   }
 }
 
@@ -553,7 +586,7 @@ function renderNearbyProducts(immediateMount = false) {
     const target = container.querySelector('#produk-tambahan-api') || container;
     const cardsHtml = NEARBY_PRODUCTS.map((item, idx) => {
       const closed = getItemClosedFromData(item);
-      const distText = extractNearbyDistanceText(null, item.distance || '0.0 km');
+      const distText = extractNearbyDistanceText(null, item.distance ?? '0.0 km');
       const etaText = hitungWaktuTempuh(distText);
       const imgSrc = item.image && String(item.image).trim() ? item.image : NEARBY_IMAGE_FALLBACK;
 
