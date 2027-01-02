@@ -2329,7 +2329,7 @@
       flex-direction: row !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
-      overflow-y: hidden !important;
+      overflow-y: visible !important;
       -webkit-overflow-scrolling: touch;
       scroll-snap-type: x proximity;
       gap: 12px;
@@ -2344,16 +2344,18 @@
     }
 
     .item-nearby-row {
-      flex: 0 0 285px !important;
-      width: 285px !important;
-      max-width: 82vw !important;
-      height: 112px;
+      flex: 0 0 212px !important;
+      width: 212px !important;
+      min-width: 212px !important;
+      max-width: 212px !important;
+      min-height: 215px !important;
+      height: auto !important;
       background: #ffffff;
       border-radius: 20px;
       box-shadow: 0 8px 20px -4px rgba(255, 31, 138, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
       overflow: hidden;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       border: 1px solid #fce7f3;
       box-sizing: border-box;
@@ -2370,26 +2372,33 @@
       text-decoration: none;
       color: #1f1219;
       display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
       width: 100%;
-      height: 100%;
+      min-height: 215px !important;
+      height: auto !important;
       position: relative;
     }
 
     .item-nearby-img-wrapper {
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 100%;
+      min-height: 128px;
+      height: auto;
       flex-shrink: 0;
       transition: all 0.3s ease;
       overflow: hidden;
+      background: #fdf2f8;
     }
 
     .item-nearby-image {
       width: 100% !important;
-      height: 100% !important;
+      min-height: 128px !important;
+      height: auto !important;
+      max-height: 160px !important;
       object-fit: cover;
       margin: 0 !important;
-      border-radius: 20px 0 0 20px !important;
+      border-radius: 18px 18px 0 0 !important;
       background-color: #fdf2f8;
       transition: filter 0.3s ease;
       display: block;
@@ -2504,12 +2513,19 @@
       }
     }
 
+    #nearbyProductsContainer {
+      min-height: 112px;
+      width: 100%;
+    }
+
     #nearbyProductsContainer .item-head,
     #nearbyProductsContainer .item-nearby-head {
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
+      align-items: stretch !important;
       overflow-x: auto !important;
+      overflow-y: visible !important;
       -webkit-overflow-scrolling: touch;
       scroll-snap-type: x proximity;
       scroll-padding-left: 20px;
@@ -2535,6 +2551,7 @@
       width: 212px !important;
       min-width: 212px !important;
       max-width: 212px !important;
+      min-height: 215px !important;
       height: auto !important;
       margin-bottom: 0 !important;
       border-radius: 20px !important;
@@ -2545,6 +2562,7 @@
       flex-direction: column !important;
       scroll-snap-align: start;
       flex-shrink: 0 !important;
+      overflow: hidden !important;
       animation: nearbyCardEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                   box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -2569,7 +2587,9 @@
     #nearbyProductsContainer .item-nearby-link {
       display: flex !important;
       flex-direction: column !important;
+      flex: 1 1 auto !important;
       width: 100% !important;
+      min-height: 215px !important;
       height: auto !important;
       text-decoration: none !important;
       color: #1f1219 !important;
@@ -2579,6 +2599,7 @@
     #nearbyProductsContainer .item-nearby-img-wrapper {
       position: relative;
       width: 100% !important;
+      min-height: 128px;
       height: auto !important;
       flex-shrink: 0;
       overflow: hidden;
@@ -2591,9 +2612,10 @@
       display: block !important;
       width: 100% !important;
       max-width: 100% !important;
+      min-height: 128px !important;
       height: auto !important;
-      max-height: none !important;
-      object-fit: contain !important;
+      max-height: 160px !important;
+      object-fit: cover !important;
       margin: 0 !important;
       border-radius: 18px 18px 0 0 !important;
       border-bottom: 1px solid #fce7f3 !important;
@@ -2619,6 +2641,7 @@
       border-radius: 14px;
       font-size: 10px;
       font-weight: 700;
+      text-align: center;
       white-space: nowrap;
       border: 1px solid rgba(255, 255, 255, 0.25);
       z-index: 2;
@@ -2626,11 +2649,12 @@
 
     /* Konten teks di bawah gambar */
     #nearbyProductsContainer .item-nearby-content-below {
-      display: flex;
-      flex-direction: column;
+      display: flex !important;
+      flex-direction: column !important;
       gap: 5px;
       padding: 11px 12px 13px 12px;
-      flex: 1 1 auto;
+      flex: 1 1 auto !important;
+      min-height: 76px;
     }
 
     #nearbyProductsContainer .item-title,
@@ -2698,8 +2722,8 @@
     }
 
     #nearbyProductsContainer .item-nearby-row>*:not(.item-nearby-link),
-    #nearbyProductsContainer .item-nearby-link>*:not(.item-nearby-img-wrapper):not(.item-nearby-content-below),
-    #nearbyProductsContainer .item-nearby-content-below>*:not(.item-nearby-title):not(.item-nearby-subtitle):not(.item-nearby-meta-row) {
+    #nearbyProductsContainer .item-nearby-link>*:not(.item-nearby-img-wrapper):not(.item-nearby-content-below):not(img):not(span):not(div):not(p):not(h3):not(h4),
+    #nearbyProductsContainer .item-nearby-content-below>*:not(.item-nearby-title):not(.item-nearby-subtitle):not(.item-nearby-meta-row):not(span):not(div):not(p) {
       display: none !important;
     }
 
@@ -4360,3 +4384,4 @@
   color: #059669;
   border-color: #a7f3d0;
 }
+```[cite: 4]
