@@ -1395,4 +1395,3 @@ document.addEventListener('DOMContentLoaded', () => {
   initEmailVerificationCard();
   bindCustomServicePopups();
 });
-```[cite: 4]
